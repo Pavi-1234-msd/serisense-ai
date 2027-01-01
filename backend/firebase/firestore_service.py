@@ -13,10 +13,10 @@ def get_firestore_db():
 
 def upload_leaf_image_to_storage(uid, prediction_id, image_bytes, content_type='image/jpeg'):
     """
-    Uploads leaf image to Firebase Storage under path: leaf-images/{uid}/{prediction_id}.jpg
+    Uploads leaf image to Firebase Storage under path: leaf-images/{uid}/{prediction_id}
     Returns image path/URL. Fallbacks gracefully if bucket is not configured.
     """
-    storage_path = f"leaf-images/{uid}/{prediction_id}.jpg"
+    storage_path = f"leaf-images/{uid}/{prediction_id}"
     try:
         bucket = storage.bucket()
         blob = bucket.blob(storage_path)
@@ -25,7 +25,7 @@ def upload_leaf_image_to_storage(uid, prediction_id, image_bytes, content_type='
         return storage_path
     except Exception as e:
         print(f"[WARN] Firebase Storage upload skipped or failed: {e}")
-        return storage_path
+        return None
 
 def save_leaf_prediction_firestore(uid, result_dict, saved_filename, storage_path=None):
     """
@@ -44,7 +44,7 @@ def save_leaf_prediction_firestore(uid, result_dict, saved_filename, storage_pat
             'predictions': preds,
             'report': result_dict.get('report', {}),
             'imageFilename': saved_filename,
-            'storagePath': storage_path or f"leaf-images/{uid}/{prediction_id}.jpg",
+            'storagePath': storage_path,
             'createdAt': firestore.SERVER_TIMESTAMP,
             'createdAtIso': datetime.utcnow().isoformat()
         }
@@ -146,7 +146,7 @@ def get_user_leaf_predictions_firestore(uid, limit=50):
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch leaf predictions failed: {e}")
-        return []
+        raise
 
 def get_user_climate_checks_firestore(uid, limit=50):
     """
@@ -166,7 +166,7 @@ def get_user_climate_checks_firestore(uid, limit=50):
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch climate checks failed: {e}")
-        return []
+        raise
 
 def get_user_silkworm_diagnoses_firestore(uid, limit=50):
     """
@@ -186,7 +186,7 @@ def get_user_silkworm_diagnoses_firestore(uid, limit=50):
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch silkworm diagnoses failed: {e}")
-        return []
+        raise
 
 # Aliases for consistent naming across routes
 get_user_leaf_history_firestore = get_user_leaf_predictions_firestore
@@ -271,6 +271,7 @@ def get_admin_overview_stats_firestore():
                         disease_counts[dis] = disease_counts.get(dis, 0) + 1
             except Exception as e:
                 print(f"[WARN] Error scanning leafPredictions for user {uid}: {e}")
+                raise
 
             # 3. Count user's climateChecks
             try:
@@ -278,6 +279,7 @@ def get_admin_overview_stats_firestore():
                 stats['total_climate_checks'] += len(climate_docs)
             except Exception as e:
                 print(f"[WARN] Error scanning climateChecks for user {uid}: {e}")
+                raise
 
             # 4. Count user's silkwormDiagnoses
             try:
@@ -285,6 +287,7 @@ def get_admin_overview_stats_firestore():
                 stats['total_silkworm_diagnoses'] += len(silkworm_docs)
             except Exception as e:
                 print(f"[WARN] Error scanning silkwormDiagnoses for user {uid}: {e}")
+                raise
 
         # Determine most detected disease
         if disease_counts:
@@ -301,8 +304,4 @@ def get_admin_overview_stats_firestore():
 
     except Exception as e:
         print(f"[WARN] Firestore get_admin_overview_stats_firestore failed: {e}")
-        return {
-            'stats': stats,
-            'recent_farmers': []
-        }
-
+        raise

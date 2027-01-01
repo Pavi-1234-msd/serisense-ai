@@ -2,19 +2,19 @@
   "Disease Free leaves": {
     "severity": "None",
     "status": "HEALTHY LEAF",
-    "cause": "No pathogen detected.",
+    "cause": "No supported disease was the highest scoring class.",
     "symptoms": [
       "Uniform bright green colour across entire leaf",
       "No spots, patches, rust marks or discolouration",
       "Smooth leaf surface with no powdery coating",
       "Strong leaf veins with no yellowing at margins"
     ],
-    "silkworm_impact": "SAFE — Healthy leaves provide full nutritional value. Silkworms fed on healthy leaves show better growth, higher cocoon weight, and stronger silk thread quality.",
+    "silkworm_impact": "A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.",
     "chemical": "None required",
     "dosage": "N/A",
     "frequency": "N/A",
     "immediate_actions": [
-      "Continue feeding these leaves to silkworms — fully safe",
+      "A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.",
       "Harvest in early morning (6–8 AM) when leaf moisture is optimal",
       "Store harvested leaves in cool damp cloth to retain freshness",
       "Use within 4–6 hours of harvest for best results"

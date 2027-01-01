@@ -1,4 +1,5 @@
 import os
+from threading import Lock
 import io
 import json
 import numpy as np
@@ -7,7 +8,8 @@ from PIL import Image
 try:
     import ai_edge_litert.interpreter as tflite
     TFLITE_AVAILABLE = True
-except ImportError:
+except ImportError as exc:
+    print(f"[WARN] LiteRT unavailable: {exc}")
     try:
         import tflite_runtime.interpreter as tflite
         TFLITE_AVAILABLE = True
@@ -24,6 +26,7 @@ class LeafClassifierService:
     def __init__(self, base_dir):
         self.base_dir = base_dir
         self.interpreter = None
+        self._inference_lock = Lock()
         self.input_index = None
         self.output_index = None
         self.keras_model = None
@@ -54,7 +57,7 @@ class LeafClassifierService:
                     interp = tf.lite.Interpreter(model_path=tflite_path)
 
                 interp.allocate_tensors()
-                self.interpreter = interp
+
                 self.input_index = interp.get_input_details()[0]['index']
                 self.output_index = interp.get_output_details()[0]['index']
 
@@ -62,6 +65,7 @@ class LeafClassifierService:
                 dummy = np.zeros((1, 224, 224, 3), dtype=np.float32)
                 interp.set_tensor(self.input_index, dummy)
                 interp.invoke()
+                self.interpreter = interp
                 print("[OK] LeafClassifierService: TFLite model loaded successfully!")
                 return
             except Exception as e:
@@ -77,6 +81,10 @@ class LeafClassifierService:
                 print(f"[ERROR] LeafClassifierService Keras load failed: {e}")
 
         print("[WARN] LeafClassifierService: No ML model loaded! Fallback predictions will be unavailable unless fixed.")
+
+    @property
+    def ready(self):
+        return self.interpreter is not None or self.keras_model is not None
 
     def predict(self, image_bytes):
         # Open and preprocess image
@@ -112,9 +120,10 @@ class LeafClassifierService:
 
         probs = None
         if self.interpreter is not None:
-            self.interpreter.set_tensor(self.input_index, img_array)
-            self.interpreter.invoke()
-            probs = self.interpreter.get_tensor(self.output_index)[0]
+            with self._inference_lock:
+                self.interpreter.set_tensor(self.input_index, img_array)
+                self.interpreter.invoke()
+                probs = self.interpreter.get_tensor(self.output_index)[0]
         elif self.keras_model is not None:
             probs = self.keras_model.predict(img_array, verbose=0)[0]
         else:
