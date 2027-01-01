@@ -51,7 +51,7 @@ class LeafClassifierService:
         if os.path.exists(tflite_path):
             try:
                 if TFLITE_AVAILABLE:
-                    interp = tflite.Interpreter(model_path=tflite_path)
+                    interp = tflite.Interpreter(model_path=tflite_path, num_threads=1)
                 else:
                     import tensorflow as tf
                     interp = tf.lite.Interpreter(model_path=tflite_path)
@@ -65,6 +65,10 @@ class LeafClassifierService:
                 dummy = np.zeros((1, 224, 224, 3), dtype=np.float32)
                 interp.set_tensor(self.input_index, dummy)
                 interp.invoke()
+                scores = interp.get_tensor(self.output_index)
+                if (scores.shape != (1, len(CLASS_NAMES)) or not np.isfinite(scores).all()
+                        or not np.isclose(scores.sum(), 1.0, atol=0.001)):
+                    raise ValueError("Unexpected model output at startup")
                 self.interpreter = interp
                 print("[OK] LeafClassifierService: TFLite model loaded successfully!")
                 return

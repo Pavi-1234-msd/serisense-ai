@@ -39,7 +39,7 @@ function ClimateAdvisory() {
         setError(res.message || 'Failed to calculate climate status.');
       }
     } catch (err) {
-      setError('Failed to compute climate advisory. Please verify server connectivity.');
+      setError(err.response?.data?.message || 'Failed to compute climate advisory. Please verify server connectivity.');
     } finally {
       setLoading(false);
     }

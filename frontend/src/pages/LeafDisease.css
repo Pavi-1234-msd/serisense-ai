@@ -1346,16 +1346,514 @@
   }
 }
 
+/* =========================================================================
+   CONTEXTUAL ADVISORY UPGRADE (7 STRUCTURED SECTIONS)
+   ========================================================================= */
+
+.farm-specific-callout {
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  border-left: 6px solid #10b981;
+  background: #f0fdf4;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s ease;
+}
+
+.farm-specific-callout.risk-moderate {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);
+}
+
+.farm-specific-callout.risk-high {
+  border-left-color: #ef4444;
+  background: #fef2f2;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.1);
+}
+
+.farm-specific-callout.risk-critical {
+  border-left-color: #b91c1c;
+  background: #fef2f2;
+  box-shadow: 0 4px 18px rgba(185, 28, 28, 0.14);
+}
+
+.farm-specific-callout .callout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.callout-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.callout-badge {
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0f172a;
+}
+
+.callout-stage-tag {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 12px;
+}
+
+.callout-risk-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.callout-risk-pill.level-low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.callout-risk-pill.level-moderate {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.callout-risk-pill.level-high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.callout-risk-pill.level-critical {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+
+.callout-risk-pill.level-unknown {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.callout-primary-msg {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+.callout-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.callout-note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #9a3412;
+  font-weight: 500;
+}
+
+.callout-factors-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.callout-factors-row .factors-label {
+  font-weight: 700;
+  color: #334155;
+}
+
+.callout-factors-row .factors-tags {
+  font-style: italic;
+}
+
+.advisory-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.advisory-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.section-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 12px;
+}
+
+.section-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.section-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+/* SECTION 1: AI LEAF ASSESSMENT */
+.assessment-media-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.assessment-image-preview-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 220px;
+}
+
+.assessment-leaf-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.img-caption-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(4px);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.assessment-classification-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* SECTION 2: WHAT THIS RESULT MEANS */
+.explanation-card-content {
+  background: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+
+.explanation-text-primary {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+.explanation-text-secondary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* SECTION 3: CURRENT FARM CONTEXT */
+.farm-context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.context-item-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.context-item-icon {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.context-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.context-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.context-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+/* SECTION 4: PRIORITY ACTION PLAN */
+.action-plan-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.action-category-card {
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+}
+
+.action-category-card.cat-immediate {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.action-category-card.cat-management {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.action-category-card.cat-monitor {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.action-category-card.cat-verify {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+.cat-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cat-card-header h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.cat-action-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cat-action-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.action-bullet {
+  font-weight: 900;
+  color: #10b981;
+}
+
+.action-category-card.cat-immediate .action-bullet {
+  color: #d97706;
+}
+
+.cat-verify-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #4c1d95;
+}
+
+.chemical-safety-disclaimer-box {
+  margin-top: 14px;
+  background: #fff7ed;
+  border: 1px solid #ffedd5;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.disclaimer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #9a3412;
+  margin-bottom: 4px;
+}
+
+.disclaimer-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #7c2d12;
+}
+
+/* SECTION 5: WHAT TO MONITOR CHECKLIST */
+.monitoring-checklist-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.checklist-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+
+.checklist-item-row:hover {
+  background: #f1f5f9;
+}
+
+.checklist-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist-item-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #334155;
+  line-height: 1.4;
+}
+
+/* SECTION 7: EXPERT VERIFICATION */
+.section-card-expert-verification {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.expert-verification-notice {
+  margin: 0;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* RESPONSIVE BREAKPOINTS (320px, 375px, 390px, 412px, 768px, 1024px, 1366px, 1536px) */
+@media (max-width: 768px) {
+  .assessment-media-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assessment-image-preview-wrap {
+    max-height: 240px;
+  }
+
+  .farm-context-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-plan-categories-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .advisory-card {
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+  }
+
+  .explanation-text-primary {
+    font-size: 0.92rem;
+  }
+
+  .checklist-item-text {
+    font-size: 0.84rem;
+  }
+}
+
 @media (max-width: 360px) {
-  .leaf-disease-container {
-    padding: 10px 6px;
+  .advisory-card {
+    padding: 12px 10px;
   }
 
-  .header-title {
-    font-size: 1.25rem;
+  .section-title {
+    font-size: 0.98rem;
   }
 
-  .sample-btn {
-    flex: 1 1 100%;
+  .context-value {
+    font-size: 0.85rem;
   }
 }

@@ -18,9 +18,9 @@ export const LEAF_DISEASE_ADVISORIES = {
     en: {
       title: 'Disease Free Mulberry Leaf',
       statusHuman: 'No Visible Target Disease Detected',
-      shortExplanation: 'The leaf shows normal green pigmentation, uniform leaf lamina, and intact venation with no signs of fungal rust pustules or necrotic leaf spots.',
+      shortExplanation: 'A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.',
       immediateActions: [
-        'Safe for immediate harvest and silkworm batch feeding.',
+        'A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.',
         'Harvest leaves preferably in the cool early morning (6:00 – 8:00 AM) or late evening to preserve natural foliar moisture (70–75%).',
         'Store freshly plucked leaves under clean, damp mullin or gunny cloth to retain leaf crispness and nutritional water content.',
         'Inspect surrounding leaves across the plot as a standard operational sanitation routine.'
@@ -46,9 +46,9 @@ export const LEAF_DISEASE_ADVISORIES = {
     ta: {
       title: 'நோய் இல்லாத ஆரோக்கியமான மல்பெரி இலை',
       statusHuman: 'எந்தவொரு இலக்கு நோயின் அறிகுறிகளும் காணப்படவில்லை',
-      shortExplanation: 'இலை சீரான பச்சை நிறத்துடனும், துரு அல்லது புள்ளி அடையாளங்கள் இன்றியும் காணப்படுகிறது. பட்டுப்புழுக்களுக்கு ஊட்டமளிக்க மிகவும் ஏற்றது.',
+      shortExplanation: 'புகைப்படம் மட்டும் உணவுப் பாதுகாப்பை உறுதிப்படுத்தாது. இலைகளையும் சமீபத்திய மருந்துப் பயன்பாட்டையும் சரிபார்க்கவும்.',
       immediateActions: [
-        'பட்டுப்புழுக்களுக்கு உடனடியாக அறுவடை செய்து உணவளிக்க முற்றிலும் பாதுகாப்பானது.',
+        'புகைப்படம் மட்டும் உணவுப் பாதுகாப்பை உறுதிப்படுத்தாது. இலைகளையும் சமீபத்திய மருந்துப் பயன்பாட்டையும் சரிபார்க்கவும்.',
         'இலையின் ஈரப்பதத்தை (70–75%) பாதுகாக்க அதிகாலை (6:00 – 8:00 மணி) அல்லது மாலையில் அறுவடை செய்யவும்.',
         'அறுவடை செய்த இலைகளை ஈரமான சுத்தமான துணியில் மூடி பாதுகாப்பாக வைக்கவும்.',
         'தோட்டத்தில் உள்ள மற்ற செடிகளையும் தொடர்ந்து இயல்பான முறையில் கண்காணிக்கவும்.'
@@ -73,9 +73,9 @@ export const LEAF_DISEASE_ADVISORIES = {
     kn: {
       title: 'ರೋಗ ಮುಕ್ತ ಆರೋಗ್ಯಕರ ಹಿಪ್ಪುನೇರಳೆ ಎಲೆ',
       statusHuman: 'ಯಾವುದೇ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
-      shortExplanation: 'ಎಲೆಯು ಸಮೃದ್ಧ ಹಸಿರು ಬಣ್ಣ ಮತ್ತು ಆರೋಗ್ಯಕರ ನಾಳಗಳನ್ನು ಹೊಂದಿದೆ. ರೇಷ್ಮೆ ಹುಳುಗಳ ಆಹಾರಕ್ಕೆ ಅತ್ಯುತ್ತಮವಾಗಿದೆ.',
+      shortExplanation: 'ಚಿತ್ರದಿಂದ ಮಾತ್ರ ಆಹಾರದ ಸುರಕ್ಷತೆ ಖಚಿತವಾಗದು. ಎಲೆಗಳು ಮತ್ತು ಇತ್ತೀಚಿನ ಔಷಧ ಬಳಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
       immediateActions: [
-        'ರೇಷ್ಮೆ ಹುಳುಗಳಿಗೆ ಆಹಾರವಾಗಿ ನೀಡಲು ಸಂಪೂರ್ಣ ಸುರಕ್ಷಿತವಾಗಿದೆ.',
+        'ಚಿತ್ರದಿಂದ ಮಾತ್ರ ಆಹಾರದ ಸುರಕ್ಷತೆ ಖಚಿತವಾಗದು. ಎಲೆಗಳು ಮತ್ತು ಇತ್ತೀಚಿನ ಔಷಧ ಬಳಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
         'ಎಲೆಯ ತೇವಾಂಶವನ್ನು ಕಾಪಾಡಿಕೊಳ್ಳಲು ಮುಂಜಾನೆ (6:00 – 8:00) ಅಥವಾ ಸಂಜೆ ಕೊಯ್ಯಿರಿ.',
         'ಕೊಯ್ದ ಎಲೆಗಳನ್ನು ಒದ್ದೆಯಾದ ಶುದ್ಧ ಬಟ್ಟೆಯ ಕೆಳಗೆ ತಂಪಾಗಿ ಇರಿಸಿ.',
         'ಸಾಮಾನ್ಯ ಮುನ್ನೆಚ್ಚರಿಕೆಯಾಗಿ ಸುತ್ತಮುತ್ತಲಿನ ಸಸ್ಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.'
@@ -100,9 +100,9 @@ export const LEAF_DISEASE_ADVISORIES = {
     te: {
       title: 'వ్యాధి రహిత ఆరోగ్యకరమైన మల్బరీ ఆకు',
       statusHuman: 'ఎటువంటి లక్ష్య వ్యాధి లక్షణాలు కనిపించలేదు',
-      shortExplanation: 'ఆకు సహజమైన ఆకుపచ్చ రంగుతో ఆరోగ్యంగా ఉంది. పట్టుపురుగుల ఆహారానికి ఎంతో అనుకూలమైనది.',
+      shortExplanation: 'ఫోటోతో మాత్రమే మేత భద్రతను నిర్ధారించలేము. ఆకులు, ఇటీవల వాడిన మందులను తనిఖీ చేయండి.',
       immediateActions: [
-        'పట్టుపురుగులకు మేతగా వేయడానికి పూర్తిగా సురక్షితమైనది.',
+        'ఫోటోతో మాత్రమే మేత భద్రతను నిర్ధారించలేము. ఆకులు, ఇటీవల వాడిన మందులను తనిఖీ చేయండి.',
         'ఆకులో తేమ శాతం తగ్గకుండా తెల్లవారుజామున లేదా సాయంత్రం వేళల్లో కోయండి.',
         'కోసిన ఆకులను తడి గుడ్డలో చల్లగా భద్రపరచండి.',
         'తోటలోని ఇతర మొక్కలను కూడా సాధారణంగా తనిఖీ చేయండి.'
@@ -127,9 +127,9 @@ export const LEAF_DISEASE_ADVISORIES = {
     hi: {
       title: 'रोग मुक्त स्वस्थ शहतूत पत्ती',
       statusHuman: 'कोई लक्षित रोग के लक्षण नहीं पाए गए',
-      shortExplanation: 'पत्ती में सामान्य हरा रंग, एकसमान बनावट और स्वस्थ नसें हैं। रेशम कीटों के पोषण के लिए पूर्णतः उपयुक्त।',
+      shortExplanation: 'केवल फ़ोटो से आहार की सुरक्षा तय नहीं होती। पत्तियों और हाल में किए गए उपचार की जाँच करें।',
       immediateActions: [
-        'रेशम कीटों को खिलाने के लिए पूरी तरह सुरक्षित और पौष्टिक।',
+        'केवल फ़ोटो से आहार की सुरक्षा तय नहीं होती। पत्तियों और हाल में किए गए उपचार की जाँच करें।',
         'पत्ती में नमी (70–75%) बनाए रखने के लिए सुबह जल्दी (6–8 बजे) या शाम को पत्तियां तोड़ें।',
         'तोड़ी गई पत्तियों को साफ, नम सूती कपड़े के नीचे रखें ताकि वे ताजा रहें।',
         'खेत की सामान्य स्वच्छता बनाए रखें।'
@@ -544,4 +544,122 @@ export function getConfidenceAssessment(confidenceScore, lang = 'en') {
   } else {
     return { level: 'lower', score, label: text.lower, isLow: true, lowAdvice: text.lowAdvice };
   }
+}
+
+/**
+ * Builds a farmer-readable, farm-specific contextual assessment notice
+ * from the backend's SericultureRiskEngine result attached at prediction time.
+ * Supports en, ta, kn, te, hi with English fallback.
+ */
+export function getContextualLeafNotice(disease, contextualAdvisory, lang = 'en') {
+  if (!contextualAdvisory) return null;
+
+  const riskLevel = contextualAdvisory.risk_level || 'UNKNOWN';
+  const factors = Array.isArray(contextualAdvisory.factors) ? contextualAdvisory.factors : [];
+  const currentContext = contextualAdvisory.current_context || {};
+  const rearingStage = currentContext.rearing_stage || null;
+  const climateStatus = currentContext.climate_status || null;
+  const silkwormDisease = currentContext.silkworm_disease || null;
+
+  const isHealthy = disease === 'Disease Free leaves';
+  const isYoungInstar = rearingStage === 'Instar 1' || rearingStage === 'Instar 2';
+  const hasClimateWarning = ['WARNING', 'CRITICAL'].includes(climateStatus);
+
+  // Localized template strings
+  const TEXTS = {
+    en: {
+      tag: 'Farm-Specific Assessment',
+      stagePrefix: 'Active Batch:',
+      healthyGeneral: 'A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.',
+      diseaseYoungAlert: 'CRITICAL ALERT: Detected leaf condition coincides with vulnerable young-instar rearing.',
+      diseaseGeneralAlert: 'Caution advised: Infected leaves must not be fed to rearing beds.',
+      climateAlert: 'Ambient climate currently shows stress deviations, increasing crop and batch vulnerability.',
+      silkwormAlert: 'Active silkworm batch symptoms previously reported; avoid feeding suspect leaves.',
+      riskPriority: 'Management Priority Index:',
+      actionsTitle: 'Immediate Farm Focus:'
+    },
+    ta: {
+      tag: 'பண்ணை சார்ந்த நேரடி மதிப்பீடு',
+      stagePrefix: 'தற்போதைய வளர்ப்பு நிலை:',
+      healthyGeneral: 'புகைப்படம் மட்டும் உணவுப் பாதுகாப்பை உறுதிப்படுத்தாது. இலைகளையும் சமீபத்திய மருந்துப் பயன்பாட்டையும் சரிபார்க்கவும்.',
+      diseaseYoungAlert: 'முக்கிய எச்சரிக்கை: கண்டறியப்பட்ட இலை நோய் இளம் புழுக்களின் வளர்ப்பு காலத்துடன் ஒத்துப்போகிறது.',
+      diseaseGeneralAlert: 'எச்சரிக்கை: பாதிக்கப்பட்ட இலைகளை பட்டுப்புழு படுக்கைகளுக்கு உணவளிக்கக் கூடாது.',
+      climateAlert: 'சுற்றுச்சூழல் காலநிலை மாறுபாடு உள்ளது, இது பயிர் மற்றும் புழுக்களின் பாதிப்பை அதிகரிக்கும்.',
+      silkwormAlert: 'பட்டுப்புழுக்களில் ஏற்கனவே நோய் அறிகுறிகள் பதிவாகியுள்ளன; சந்தேகத்திற்குரிய இலைகளைத் தவிர்க்கவும்.',
+      riskPriority: 'மேலாண்மை முன்னுரிமை குறியீடு:',
+      actionsTitle: 'உடனடி பண்ணை கவனம்:'
+    },
+    kn: {
+      tag: 'ಕೃಷಿ ನಿರ್ದಿಷ್ಟ ಮೌಲ್ಯಮಾಪನ',
+      stagePrefix: 'ಪ್ರಸ್ತುತ ಸಾಕಾಣಿಕೆ ಹಂತ:',
+      healthyGeneral: 'ಚಿತ್ರದಿಂದ ಮಾತ್ರ ಆಹಾರದ ಸುರಕ್ಷತೆ ಖಚಿತವಾಗದು. ಎಲೆಗಳು ಮತ್ತು ಇತ್ತೀಚಿನ ಔಷಧ ಬಳಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      diseaseYoungAlert: 'ಮುಖ್ಯ ಎಚ್ಚರಿಕೆ: ಪತ್ತೆಯಾದ ಎಲೆ ರೋಗವು ಸೂಕ್ಷ್ಮ ಎಳೆಯ ಹುಳುಗಳ ಹಂತದೊಂದಿಗೆ ತಾಳೆಯಾಗುತ್ತದೆ.',
+      diseaseGeneralAlert: 'ಎಚ್ಚರಿಕೆ: ಸೋಂಕಿತ ಎಲೆಗಳನ್ನು ಸಾಕಾಣಿಕೆ ಹಾಸಿಗೆಗಳಿಗೆ ನೀಡಬಾರದು.',
+      climateAlert: 'ಪ್ರಸ್ತುತ ಹವಾಮಾನದಲ್ಲಿ ಏರುಪೇರಿದ್ದು, ಬೆಳೆ ಮತ್ತು ಹುಳುಗಳ ಸಂಕಷ್ಟವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ.',
+      silkwormAlert: 'ಹುಳುಗಳಲ್ಲಿ ಈಗಾಗಲೇ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ; ಸಂಶಯಾಸ್ಪದ ಎಲೆಗಳನ್ನು ತಪ್ಪಿಸಿ.',
+      riskPriority: 'ನಿರ್ವಹಣಾ ಆದ್ಯತಾ ಸೂಚ್ಯಂಕ:',
+      actionsTitle: 'ತಕ್ಷಣದ ಕೃಷಿ ಗಮನ:'
+    },
+    te: {
+      tag: 'వ్యవసాయ నిర్దిష్ట ప్రత్యక్ష మూల్యాంకనం',
+      stagePrefix: 'ప్రస్తుత పెంపకం దశ:',
+      healthyGeneral: 'ఫోటోతో మాత్రమే మేత భద్రతను నిర్ధారించలేము. ఆకులు, ఇటీవల వాడిన మందులను తనిఖీ చేయండి.',
+      diseaseYoungAlert: 'ముఖ్యమైన హెచ్చరిక: గుర్తించిన ఆకు తెగులు సున్నితమైన లేత పురుగుల దశతో సరిపోలుతుంది.',
+      diseaseGeneralAlert: 'హెచ్చరిక: తెగులు సోకిన ఆకులను పట్టుపురుగు పడకలకు ఆహారంగా ఇవ్వకూడదు.',
+      climateAlert: 'వాతావరణంలో మార్పులు ఉన్నాయి, ఇది పంట మరియు పురుగుల ముప్పును పెంచుతుంది.',
+      silkwormAlert: 'పురుగులలో ఇప్పటికే వ్యాధి లక్షణాలు నమోదయ్యాయి; అనుమానాస్పద ఆకులను నివారించండి.',
+      riskPriority: 'నిర్వహణ ప్రాధాన్యతా సూచిక:',
+      actionsTitle: 'తక్షణ వ్యవసాయ శ్రద్ధ:'
+    },
+    hi: {
+      tag: 'फार्म-विशिष्ट प्रत्यक्ष मूल्यांकन',
+      stagePrefix: 'सक्रिय पालन अवस्था:',
+      healthyGeneral: 'केवल फ़ोटो से आहार की सुरक्षा तय नहीं होती। पत्तियों और हाल में किए गए उपचार की जाँच करें।',
+      diseaseYoungAlert: 'गंभीर चेतावनी: खोजी गई पत्ती की बीमारी संवेदनशील छोटी उम्र के कीटों के समय से मेल खाती है।',
+      diseaseGeneralAlert: 'सावधानी: संक्रमित पत्तियों को कीट पालन ट्रे में न खिलाएं।',
+      climateAlert: 'परिवेश की जलवायु में तनाव विचलन है, जिससे फसल और कीटों पर जोखिम बढ़ता है।',
+      silkwormAlert: 'सक्रिय कीट बैच में पहले से रोग लक्षण दर्ज हैं; संदिग्ध पत्तियों से बचें।',
+      riskPriority: 'प्रबंधन प्राथमिकता सूचकांक:',
+      actionsTitle: 'तत्काल फार्म ध्यान:'
+    }
+  };
+
+  const t = TEXTS[lang] || TEXTS.en;
+
+  // Build specific descriptive message
+  let primaryMessage = '';
+  if (isHealthy) {
+    primaryMessage = t.healthyGeneral;
+  } else {
+    if (isYoungInstar) {
+      primaryMessage = `${t.diseaseYoungAlert} (${rearingStage || 'Young Instar'}).`;
+    } else if (rearingStage) {
+      primaryMessage = `${t.diseaseGeneralAlert} (${t.stagePrefix} ${rearingStage}).`;
+    } else {
+      primaryMessage = t.diseaseGeneralAlert;
+    }
+  }
+
+  // Cross-module environmental alerts
+  const contextualNotes = [];
+  if (hasClimateWarning) {
+    contextualNotes.push(t.climateAlert);
+  }
+  if (silkwormDisease) {
+    contextualNotes.push(`${t.silkwormAlert} (${silkwormDisease})`);
+  }
+
+  return {
+    tag: t.tag,
+    riskLevel,
+    riskScore: contextualAdvisory.risk_score || 0,
+    primaryMessage,
+    rearingStage,
+    climateStatus,
+    silkwormDisease,
+    factors,
+    priorityActions: contextualAdvisory.priority_actions || [],
+    contextualNotes,
+    explanation: contextualAdvisory.explanation || ''
+  };
 }

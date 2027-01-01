@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import current_app, Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from datetime import datetime
 from models.database import db, User
@@ -47,7 +47,7 @@ def register():
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 @auth_bp.route('/login', methods=['POST'])
@@ -77,8 +77,9 @@ def login():
             'user': user.to_dict()
         }), 200
 
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 @auth_bp.route('/me', methods=['GET'])
@@ -94,8 +95,9 @@ def get_current_user():
             'success': True,
             'user': user.to_dict()
         }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 @auth_bp.route('/profile', methods=['PUT', 'POST'])
@@ -137,7 +139,7 @@ def update_profile():
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 # --- NEW: Firebase Admin ID Token Verified Endpoint ---
@@ -168,6 +170,7 @@ def get_firebase_current_user():
                 'issuer': claims.get('iss')
             }
         }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 

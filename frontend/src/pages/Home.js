@@ -148,7 +148,7 @@ const TECH = [
   { icon: '🐍', name: 'Flask API', desc: 'Backend' },
   { icon: '⚛️', name: 'React.js', desc: 'Frontend' },
   { icon: '📊', name: 'TensorFlow', desc: 'Deep Learning' },
-  { icon: '🗄️', name: 'Kaggle Data', desc: '6,000+ Images' },
+  { icon: '🗄️', name: 'Leaf Images', desc: '224 × 224 RGB' },
   { icon: '☁️', name: 'Google Colab', desc: 'GPU Training' },
 ];
 
@@ -161,7 +161,7 @@ export default function Home() {
       icon: '🌿',
       title: t('nav_leaf'),
       desc: t('leaf_subtitle'),
-      features: [t('stat_accuracy') + ': 90.3%', t('chem_treatment'), t('silkworm_safety'), t('prevention_guidelines')],
+      features: ['MobileNetV2 · 224 × 224', t('chem_treatment'), t('silkworm_safety'), t('prevention_guidelines')],
       path: '/leaf-disease',
       color: '#2e7d32',
       bg: '#e8f5e9',
@@ -171,7 +171,7 @@ export default function Home() {
       icon: '🌡️',
       title: t('nav_climate'),
       desc: t('climate_subtitle'),
-      features: [t('stat_instar') + ': 6 Stages', t('required_corrections'), t('biological_impact'), t('sop_title')],
+      features: [t('stat_instar') + ': 6', t('required_corrections'), t('biological_impact'), t('sop_title')],
       path: '/climate',
       color: '#e65100',
       bg: '#fff3e0',
@@ -214,7 +214,7 @@ export default function Home() {
           </p>
           <div className="hero-stats-row">
             {[
-              { num: '90.3%', lbl: t('stat_accuracy') },
+              { num: '5', lbl: t('stat_languages') },
               { num: '3', lbl: t('stat_leaf') },
               { num: '4', lbl: t('stat_silkworm') },
               { num: '6', lbl: t('stat_instar') },

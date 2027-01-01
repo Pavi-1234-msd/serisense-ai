@@ -13,6 +13,7 @@ function History() {
   const [leafHistory, setLeafHistory] = useState([]);
   const [climateHistory, setClimateHistory] = useState([]);
   const [silkwormHistory, setSilkwormHistory] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -30,7 +31,7 @@ function History() {
         if (climateRes.success) setClimateHistory(climateRes.history || []);
         if (silkwormRes.success) setSilkwormHistory(silkwormRes.history || []);
       } catch (err) {
-        console.error("Error fetching history:", err);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -60,6 +61,8 @@ function History() {
       return String(dateVal);
     }
   };
+
+  if (failed) return <div className="history-container" role="alert">{t('history_failed')}</div>;
 
   return (
     <div className="history-container">

@@ -20,7 +20,7 @@ def upload_leaf_image_to_storage(uid, prediction_id, image_bytes, content_type='
     try:
         bucket = storage.bucket()
         blob = bucket.blob(storage_path)
-        blob.upload_from_string(image_bytes, content_type=content_type)
+        blob.upload_from_string(image_bytes, content_type=content_type, timeout=10, retry=None)
         print(f"[OK] Leaf image uploaded to Firebase Storage: {storage_path}")
         return storage_path
     except Exception as e:
@@ -127,6 +127,18 @@ def save_silkworm_diagnosis_firestore(uid, diagnosis_result=None, selected_sympt
         print(f"[ERROR] Firestore save silkworm diagnosis failed: {e}")
         return None, None
 
+def history_fields(data):
+    # Keep the stored Firestore names and support older dashboard/history clients.
+    for source, alias in (
+        ('predictedDisease', 'predicted_disease'), ('matchPercentage', 'match_percentage'),
+        ('topMatch', 'top_match'), ('temperatureCorrection', 'temperature_correction'),
+        ('humidityCorrection', 'humidity_correction'), ('createdAtIso', 'created_at'),
+    ):
+        if source in data:
+            data.setdefault(alias, data[source])
+    return data
+
+
 def get_user_leaf_predictions_firestore(uid, limit=50):
     """
     Retrieves user-specific leaf prediction records from Firestore users/{uid}/leafPredictions
@@ -142,7 +154,7 @@ def get_user_leaf_predictions_firestore(uid, limit=50):
             # Convert server timestamp to ISO string if needed
             if 'createdAt' in data and hasattr(data['createdAt'], 'isoformat'):
                 data['createdAtIso'] = data['createdAt'].isoformat()
-            results.append(data)
+            results.append(history_fields(data))
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch leaf predictions failed: {e}")
@@ -162,7 +174,7 @@ def get_user_climate_checks_firestore(uid, limit=50):
             data = d.to_dict()
             if 'createdAt' in data and hasattr(data['createdAt'], 'isoformat'):
                 data['createdAtIso'] = data['createdAt'].isoformat()
-            results.append(data)
+            results.append(history_fields(data))
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch climate checks failed: {e}")
@@ -182,7 +194,7 @@ def get_user_silkworm_diagnoses_firestore(uid, limit=50):
             data = d.to_dict()
             if 'createdAt' in data and hasattr(data['createdAt'], 'isoformat'):
                 data['createdAtIso'] = data['createdAt'].isoformat()
-            results.append(data)
+            results.append(history_fields(data))
         return results
     except Exception as e:
         print(f"[WARN] Firestore fetch silkworm diagnoses failed: {e}")

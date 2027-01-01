@@ -64,6 +64,9 @@ class SilkwormService:
         scores.sort(key=lambda x: x['match_percentage'], reverse=True)
         top_match = scores[0] if scores else None
 
+        if not top_match or top_match['matched_count'] == 0:
+            return {'success': False, 'message': 'Insufficient evidence for a match.'}
+
         return {
             'success': True,
             'top_match': top_match,

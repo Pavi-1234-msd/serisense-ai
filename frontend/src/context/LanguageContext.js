@@ -8,6 +8,10 @@ export const LanguageProvider = ({ children }) => {
     return localStorage.getItem('serisense_language') || 'en';
   });
 
+  React.useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const changeLanguage = (code) => {
     setLang(code);
     localStorage.setItem('serisense_language', code);

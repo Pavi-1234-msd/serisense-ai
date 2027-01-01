@@ -13,3 +13,4 @@ build/
 # Keep model files tracked
 !model/*.keras
 !model/*.h5
+.venv-phase1/

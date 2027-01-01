@@ -187,7 +187,7 @@ function SilkwormDisease() {
       const status = err.response ? err.response.status : null;
       if (status === 401) {
         setError("Authentication session expired. Please log in again.");
-      } else if (status === 400) {
+      } else if (status === 400 || status === 503) {
         setError(err.response?.data?.message || "Invalid assessment parameters submitted.");
       } else if (status === 500) {
         setError("Server-side evaluation error. Please try again or verify database connectivity.");

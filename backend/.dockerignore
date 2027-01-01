@@ -1,0 +1,10 @@
+**
+!*.py
+!requirements.txt
+!firebase/*.py
+!middleware/*.py
+!models/*.py
+!routes/*.py
+!services/*.py
+!knowledge_base/*.json
+!model/mulberry_model.tflite

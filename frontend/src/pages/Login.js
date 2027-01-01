@@ -117,7 +117,7 @@ function Login() {
                 <div className="feature-item">
                   <span className="feature-icon">🌿</span>
                   <div>
-                    <h4>90.3% Evaluation Benchmark</h4>
+                    <h4>Leaf Image Analysis</h4>
                     <p>Mulberry leaf disease classification powered by fine-tuned MobileNetV2 CNN</p>
                   </div>
                 </div>
@@ -126,7 +126,7 @@ function Login() {
                   <span className="feature-icon">🌡️</span>
                   <div>
                     <h4>Smart Climate Rules</h4>
-                    <p>Real-time temperature and humidity tracking tailored for all 6 instar stages</p>
+                    <p>Temperature and humidity checks for all 6 rearing stages</p>
                   </div>
                 </div>
 
@@ -143,12 +143,12 @@ function Login() {
 
           <div className="hero-footer-stat">
             <div className="stat-pill">
-              <span className="stat-num">90.3%</span>
-              <span className="stat-lbl">Evaluation Accuracy</span>
+              <span className="stat-num">3</span>
+              <span className="stat-lbl">Leaf Classes</span>
             </div>
             <div className="stat-pill">
               <span className="stat-num">6 Stages</span>
-              <span className="stat-lbl">Instar Rearing Support</span>
+              <span className="stat-lbl">Rearing Support</span>
             </div>
           </div>
         </div>

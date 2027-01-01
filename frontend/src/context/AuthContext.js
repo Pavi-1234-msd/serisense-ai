@@ -9,7 +9,7 @@ import {
 import { 
   doc, 
   getDoc, 
-  setDoc, 
+  runTransaction,
   updateDoc, 
   onSnapshot, 
   serverTimestamp 
@@ -17,6 +17,24 @@ import {
 import { auth, db } from '../firebase';
 
 const AuthContext = createContext();
+
+// The auth observer can fire before registration has finished writing the profile.
+// Retry on concurrent creation and never replace stored identity or role fields.
+export function initializeProfile(ref, profile, registering = false) {
+  return runTransaction(db, async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) {
+      transaction.set(ref, profile);
+      return profile;
+    }
+    const existing = snapshot.data();
+    if (!registering) return existing;
+    const changes = { ...profile };
+    for (const key of ['role', 'uid', 'email', 'createdAt']) delete changes[key];
+    transaction.update(ref, changes);
+    return { ...existing, ...changes };
+  });
+}
 
 export const AuthProvider = ({ children }) => {
   const [firebaseUser, setFirebaseUser] = useState(null);
@@ -108,9 +126,11 @@ export const AuthProvider = ({ children }) => {
               updatedAt: serverTimestamp()
             };
             try {
-              await setDoc(userRef, defaultProfile, { merge: true });
-              setUser(formatUserProfile(fbUser.uid, fbUser.email, defaultProfile));
+              const saved = await initializeProfile(userRef, defaultProfile);
+              if (auth.currentUser?.uid !== fbUser.uid) return;
+              setUser(formatUserProfile(fbUser.uid, fbUser.email, saved));
             } catch (err) {
+              if (auth.currentUser?.uid !== fbUser.uid) return;
               console.error('Error creating default Firestore user profile:', err);
               setUser(formatUserProfile(fbUser.uid, fbUser.email, defaultProfile));
             }
@@ -164,9 +184,9 @@ export const AuthProvider = ({ children }) => {
       };
 
       // Create document in Firestore users/{uid}
-      await setDoc(doc(db, 'users', uid), profileData);
+      const saved = await initializeProfile(doc(db, 'users', uid), profileData, true);
 
-      const formattedUser = formatUserProfile(uid, email, profileData);
+      const formattedUser = formatUserProfile(uid, email, saved);
       setUser(formattedUser);
 
       return { success: true, user: formattedUser };

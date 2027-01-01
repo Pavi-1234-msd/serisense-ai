@@ -34,6 +34,7 @@ def get_model_metrics():
     Publicly accessible evaluation metrics (accuracy, precision, confusion matrix).
     """
     metrics = {
+        'verified': False,
         'model_name': 'MobileNetV2 (Transfer Learning)',
         'architecture': 'MobileNetV2 -> GlobalAveragePooling2D -> Dense(128) -> Dropout(0.3) -> Dense(3, Softmax)',
         'framework': 'TensorFlow 2.15 / LiteRT TFLite Engine',

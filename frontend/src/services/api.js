@@ -7,7 +7,7 @@ const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 90000,
 });
 
 // Request interceptor to dynamically attach Firebase ID Token or legacy JWT
@@ -170,7 +170,8 @@ export const getModelMetrics = async () => {
 
 // --- Health Check ---
 export const checkApiHealth = async () => {
-  const res = await api.get('/health', { timeout: 6000 });
+  // Public readiness checks never need a farmer token.
+  const res = await axios.get(API_BASE_URL + '/health', { timeout: 90000 });
   return res.data;
 };
 

@@ -76,7 +76,10 @@ function Admin() {
           {metrics && (
             <div className="model-monitoring-section">
               <h2>🧠 MobileNetV2 Model Performance & Metrics</h2>
-              
+
+              {metrics.verified !== true && (
+                <p role="status">Archived figures · Evaluation pending. Accuracy and dataset counts have not been verified for the current model.</p>
+              )}
               <div className="metrics-detail-grid">
                 <div className="metric-box">
                   <h4>Model Architecture</h4>
@@ -84,7 +87,7 @@ function Admin() {
                   <p className="sub-text">{metrics.architecture}</p>
                 </div>
                 <div className="metric-box">
-                  <h4>Validation Accuracy</h4>
+                  <h4>Reported Accuracy</h4>
                   <p className="large-stat">{metrics.performance.accuracy}%</p>
                   <p className="sub-text">Fine-tuned top 30 layers with Adam Optimizer</p>
                 </div>
@@ -98,8 +101,8 @@ function Admin() {
                   <h4>Dataset Distribution</h4>
                   <p>Total Images: <strong>1,091</strong></p>
                   <p className="sub-text">
-                    Disease Free: {metrics.dataset_breakdown['Disease Free']} | 
-                    Rust: {metrics.dataset_breakdown['Leaf Rust']} | 
+                    Disease Free: {metrics.dataset_breakdown['Disease Free']} |
+                    Rust: {metrics.dataset_breakdown['Leaf Rust']} |
                     Spot: {metrics.dataset_breakdown['Leaf Spot']}
                   </p>
                 </div>

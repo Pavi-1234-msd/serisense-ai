@@ -104,5 +104,6 @@ def get_current_risk():
 
         return jsonify(response_payload), 200
 
-    except Exception as e:
-        return jsonify({"success": False, "message": str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({"success": False, "message": 'Request failed. Please retry.'}), 500

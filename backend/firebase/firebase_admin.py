@@ -46,12 +46,16 @@ def init_firebase_admin():
                 print(f"[WARN] Failed to parse raw JSON credentials from FIREBASE_SERVICE_ACCOUNT_KEY: {type(e).__name__}")
 
     try:
+        bucket = os.getenv('FIREBASE_STORAGE_BUCKET')
+        if not bucket and getattr(cred, 'project_id', None) == 'serisense-ai':
+            bucket = 'serisense-ai.firebasestorage.app'
+        options = {'storageBucket': bucket} if bucket else {}
         if cred:
-            _firebase_app = firebase_admin.initialize_app(cred)
+            _firebase_app = firebase_admin.initialize_app(cred, options or None)
         else:
             # C. Fallback initialization using project options (e.g. for GCP environments or local emulator)
             project_id = os.environ.get('FIREBASE_PROJECT_ID', 'serisense-ai')
-            _firebase_app = firebase_admin.initialize_app(options={'projectId': project_id})
+            _firebase_app = firebase_admin.initialize_app(options={**options, 'projectId': project_id})
             print(f"[OK] Firebase Admin SDK initialized with project ID: {project_id}")
     except Exception as e:
         print(f"[WARN] Firebase Admin SDK initialization warning: {e}")

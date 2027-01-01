@@ -10,8 +10,9 @@ threads = int(os.environ.get("PYTHON_GET_WORKER_THREADS", 2))
 # Timeout settings
 timeout = 120
 keepalive = 5
-max_requests = 50
-max_requests_jitter = 5
+# Avoid reloading the sole model worker every 50 requests.
+max_requests = int(os.environ.get("MAX_REQUESTS", "1000"))
+max_requests_jitter = 50
 
 # Logging
 accesslog = "-"

@@ -1,0 +1,67 @@
+import React from 'react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
+import { LanguageProvider } from './context/LanguageContext';
+import { translations, languages } from './i18n/translations';
+import { checkApiHealth } from './services/api';
+import { getContextualLeafNotice } from './services/leafAdvisories';
+import Navbar from './components/Navbar';
+
+jest.mock('./services/api', () => ({ checkApiHealth: jest.fn() }));
+jest.mock('./context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+jest.mock('react-router-dom', () => ({
+  Link: ({children, to}) => <a href={to}>{children}</a>,
+  useLocation: () => ({ pathname: '/' }),
+  useNavigate: () => jest.fn()
+}));
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  localStorage.clear();
+  checkApiHealth.mockReset();
+});
+afterEach(() => jest.useRealTimers());
+
+async function showNavbar() {
+  await act(async () => {
+    render(<LanguageProvider><Navbar /></LanguageProvider>);
+  });
+}
+
+test('a rate limited API retries after the requested delay', async () => {
+  checkApiHealth.mockRejectedValueOnce({ response: { status: 429, headers: {'retry-after': '120'} } })
+    .mockResolvedValueOnce({status: 'healthy'});
+  await showNavbar();
+  expect(screen.getByText('Busy')).toBeTruthy();
+  await act(async () => { jest.advanceTimersByTime(119999); });
+  expect(checkApiHealth).toHaveBeenCalledTimes(1);
+  await act(async () => { jest.advanceTimersByTime(1); });
+  expect(screen.getByText('Live API')).toBeTruthy();
+});
+
+test('a degraded service leaves language and login controls available', async () => {
+  checkApiHealth.mockRejectedValue({response: {status: 503}});
+  await showNavbar();
+  expect(screen.getByText('Limited')).toBeTruthy();
+  expect(screen.getByText(/Login \/ Register/)).toBeTruthy();
+  fireEvent.change(screen.getByRole('combobox'), {target: {value:'ta'}});
+  expect(document.documentElement.lang).toBe('ta');
+  expect(screen.getByText(translations.ta.service_degraded)).toBeTruthy();
+});
+
+test('no missing translations for home silkworm features or service states', () => {
+  for (const {code} of languages) {
+    for (const key of ['major_pathogens','mortality_risk','disinfection_protocol','hygiene_rules',
+      'service_live','service_busy','service_checking','service_offline','service_unavailable',
+      'service_degraded','history_title','profile_page_title','image_missing']) {
+      expect(translations[code][key]).toBeTruthy();
+    }
+  }
+});
+
+test.each(['SAFE', 'WARNING', 'CRITICAL'])('climate context respects %s', climate_status => {
+  const notice = getContextualLeafNotice('Disease Free leaves', {
+    current_context: {rearing_stage: 'Instar 2', climate_status}
+  }, 'en');
+  expect(notice.contextualNotes).toHaveLength(climate_status === 'SAFE' ? 0 : 1);
+  expect(notice.primaryMessage).toContain('cannot confirm');
+});

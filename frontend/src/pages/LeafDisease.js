@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { predictLeafDisease, getCurrentRisk } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
-import { getLeafDiseaseAdvisory, getConfidenceAssessment, LEAF_DISEASE_ADVISORIES } from '../services/leafAdvisories';
+import { getLeafDiseaseAdvisory, getConfidenceAssessment, getContextualLeafNotice, LEAF_DISEASE_ADVISORIES } from '../services/leafAdvisories';
 import { validateIsLeafImage } from '../utils/imageValidator';
 import './LeafDisease.css';
 
@@ -128,10 +128,13 @@ function LeafDisease() {
       const res = await predictLeafDisease(selectedFile);
       if (res.success && res.data) {
         setResult({
+          imageMissing: res.data.storagePath === null,
           class: res.data.disease,
           confidence: res.data.confidence,
           probabilities: res.data.predictions,
-          backendReport: res.data.report || {}
+          backendReport: res.data.report || {},
+          farmContext: res.data.farm_context || null,
+          contextualAdvisory: res.data.contextual_advisory || null
         });
 
         // Non-blocking query to authenticated GET /api/risk/current for broader farm context
@@ -173,6 +176,9 @@ function LeafDisease() {
   // Build the structured advisory and confidence assessment from backend prediction
   const advisory = result ? getLeafDiseaseAdvisory(result.class, lang) : null;
   const confidenceAssessment = result ? getConfidenceAssessment(result.confidence, lang) : null;
+  const contextualNotice = (result && result.contextualAdvisory)
+    ? getContextualLeafNotice(result.class, result.contextualAdvisory, lang)
+    : null;
 
   // Concern level badge helper
   const getConcernBadge = (level) => {
@@ -215,7 +221,7 @@ function LeafDisease() {
 ${advisory.shortExplanation || 'Foliar pathology analysis'}
 
 🐛 *Silkworm Feeding Safety:*
-${advisory.silkwormSafety === 'safe' ? '✅ SAFE TO FEED' : '🛑 UNSAFE FOR FEEDING — High risk to silkworm health'}
+${advisory.silkwormSafety === 'safe' ? t('safe_to_feed') : '🛑 UNSAFE FOR FEEDING — High risk to silkworm health'}
 ${result.backendReport?.silkworm_impact ? `(${result.backendReport.silkworm_impact})` : ''}
 
 📌 *Immediate Field Actions:*
@@ -327,6 +333,7 @@ _Sri Krishna College of Technology_`;
               </div>
             </div>
 
+            {result?.imageMissing && <p role="status">{t('image_missing')}</p>}
             {error && <div className="error-alert">⚠️ {error}</div>}
 
             {invalidImageInfo && (
@@ -398,298 +405,493 @@ _Sri Krishna College of Technology_`;
             </div>
           )}
 
-          {/* Structured Agricultural Decision-Support Report */}
+          {/* Structured Contextual Decision-Support Report */}
           {result && advisory && !loading && (
             <div className="prediction-report decision-support-report">
-              {/* Top Banner: Preliminary Notice */}
-              <div className="assessment-preliminary-header">
-                <span className="badge-assessment-tag">
-                  {t('ai_leaf_assessment_badge') || 'AI LEAF ASSESSMENT'}
-                </span>
-                <span className="text-preliminary-disclaimer">
-                  ℹ️ {t('preliminary_assessment_notice') || 'AI-based preliminary assessment · Not a certified laboratory diagnosis'}
-                </span>
-              </div>
-
-              {/* Disease Name & Confidence Card */}
-              <div className={`report-header ${advisory.severityLevel === 'low_concern' ? 'status-healthy' : 'status-diseased'}`}>
-                <div className="result-main">
-                  <span className="result-label">{advisory.statusHuman}</span>
-                  <h2 className="result-disease">{advisory.title}</h2>
-                </div>
-                <div className="result-confidence">
-                  <span className="conf-value">{result.confidence}%</span>
-                  <span className="conf-label">{t('confidence') || 'Confidence'}</span>
-                </div>
-              </div>
-
-              {/* Status & Qualitative Risk Row */}
-              <div className="assessment-meta-row">
-                <div className="meta-item">
-                  <span className="meta-item-label">{t('advisory_concern_label') || 'Advisory Risk Level'}</span>
-                  <span className={`meta-concern-badge ${getConcernBadge(advisory.severityLevel).className}`}>
-                    {getConcernBadge(advisory.severityLevel).text}
-                  </span>
-                </div>
-                <div className="meta-item">
-                  <span className="meta-item-label">{t('confidence') || 'Confidence Level'}</span>
-                  <span className={`meta-conf-badge conf-${confidenceAssessment.level}`}>
-                    {confidenceAssessment.label}
-                  </span>
-                </div>
-              </div>
-
-              {/* Low Confidence Advisory Alert if confidence < 65% */}
-              {confidenceAssessment.isLow && (
-                <div className="low-confidence-alert">
-                  <span className="alert-icon">⚠️</span>
-                  <div className="alert-body">
-                    <strong>{confidenceAssessment.label}</strong>
-                    <p>{confidenceAssessment.lowAdvice}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Model Prediction Distribution (All 3 Classes from Backend) */}
-              {result.probabilities && Object.keys(result.probabilities).length > 0 && (
-                <div className="prediction-distribution-card">
-                  <div className="distribution-header">
-                    <span className="distribution-icon">📊</span>
-                    <div>
-                      <h4 className="distribution-title">
-                        {t('prediction_distribution_title') || 'Model Prediction Distribution'}
-                      </h4>
-                      <p className="distribution-subtitle">
-                        {t('prediction_distribution_subtitle') || 'Exact model output confidence across all three target leaf classes (not disease outbreak probability)'}
-                      </p>
+              {/* Farm-Specific Assessment Callout (Attaches contextual farm-state advisory at moment of prediction) */}
+              {contextualNotice && (
+                <div className={`farm-specific-callout risk-${contextualNotice.riskLevel.toLowerCase()}`}>
+                  <div className="callout-header">
+                    <span className="callout-badge-icon">🌾</span>
+                    <div className="callout-title-wrap">
+                      <span className="callout-badge">{contextualNotice.tag}</span>
+                      {contextualNotice.rearingStage && (
+                        <span className="callout-stage-tag">🐛 {contextualNotice.rearingStage}</span>
+                      )}
                     </div>
+                    <span className={`callout-risk-pill level-${contextualNotice.riskLevel.toLowerCase()}`}>
+                      {contextualNotice.riskLevel}
+                    </span>
                   </div>
 
-                  <div className="distribution-list">
-                    {['Disease Free leaves', 'Leaf Rust', 'Leaf Spot'].map((clsKey) => {
-                      const rawPct = result.probabilities[clsKey];
-                      if (rawPct === undefined || rawPct === null) return null;
-                      const isTopClass = clsKey.toLowerCase().trim() === result.class?.toLowerCase().trim();
-                      const displayPct = typeof rawPct === 'number' ? rawPct.toFixed(2) : parseFloat(rawPct || 0).toFixed(2);
-                      const barWidth = Math.min(100, Math.max(0, parseFloat(displayPct)));
-                      const classAdvisory = LEAF_DISEASE_ADVISORIES[clsKey]?.[lang] || LEAF_DISEASE_ADVISORIES[clsKey]?.en;
-                      const classDisplayName = classAdvisory?.title || clsKey;
+                  <p className="callout-primary-msg">
+                    {contextualNotice.primaryMessage}
+                  </p>
 
-                      return (
-                        <div key={clsKey} className={`distribution-row ${isTopClass ? 'is-top-prediction' : ''}`}>
-                          <div className="dist-row-label">
-                            <div className="dist-name-wrap">
-                              <span className="dist-name">{classDisplayName}</span>
-                              {isTopClass && (
-                                <span className="top-class-badge">
-                                  ★ {t('top_prediction_tag') || 'Top Assessed Class'}
-                                </span>
-                              )}
-                            </div>
-                            <span className="dist-pct-num">{displayPct}%</span>
-                          </div>
-                          <div className="dist-track">
-                            <div
-                              className={`dist-fill ${isTopClass ? 'dist-fill-top' : 'dist-fill-secondary'}`}
-                              style={{ width: `${barWidth}%` }}
-                            ></div>
-                          </div>
+                  {contextualNotice.contextualNotes.length > 0 && (
+                    <div className="callout-notes-list">
+                      {contextualNotice.contextualNotes.map((note, idx) => (
+                        <div key={idx} className="callout-note-item">
+                          <span className="note-icon">⚠️</span>
+                          <span>{note}</span>
                         </div>
-                      );
-                    })}
-                  </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {contextualNotice.factors.length > 0 && (
+                    <div className="callout-factors-row">
+                      <span className="factors-label">Contributing Factors:</span>
+                      <span className="factors-tags">
+                        {contextualNotice.factors.join(' · ')}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Short Clinical Explanation */}
-              <div className="explanation-card">
-                <p className="explanation-text">{advisory.shortExplanation}</p>
-              </div>
-
-              {/* Section 1: What To Do Now (Prominent Numbered Action Plan) */}
-              <div className="advisory-section section-immediate">
-                <div className="section-header">
-                  <span className="section-icon">⚡</span>
-                  <h4>{t('section_what_to_do_now') || 'What to Do Now (Immediate Field Actions)'}</h4>
-                </div>
-                <ol className="action-steps-list">
-                  {advisory.immediateActions.map((action, idx) => (
-                    <li key={idx} className="action-step-item">
-                      <span className="step-number">{idx + 1}</span>
-                      <span className="step-text">{action}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              {/* Section 2: Management Protocol */}
-              <div className="advisory-section section-management">
-                <div className="section-header">
-                  <span className="section-icon">🌱</span>
-                  <h4>{t('section_management') || 'Recommended Crop & Plot Management'}</h4>
-                </div>
-                <ul className="guidance-bullet-list">
-                  {advisory.management.map((item, idx) => (
-                    <li key={idx}>
-                      <span className="bullet-dot">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Section 3: What To Avoid */}
-              <div className="advisory-section section-avoid">
-                <div className="section-header">
-                  <span className="section-icon">⚠️</span>
-                  <h4>{t('section_what_to_avoid') || 'What NOT to Do (Safety & Best Practices)'}</h4>
-                </div>
-                <ul className="guidance-bullet-list avoid-list">
-                  {advisory.avoid.map((item, idx) => (
-                    <li key={idx}>
-                      <span className="avoid-x">✕</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Section 4: Crop Monitoring Plan */}
-              <div className="advisory-section section-monitoring">
-                <div className="section-header">
-                  <span className="section-icon">🔍</span>
-                  <h4>{t('section_monitoring_plan') || 'Crop Monitoring Plan & Follow-Up'}</h4>
-                </div>
-                <ul className="guidance-bullet-list">
-                  {advisory.monitoring.map((item, idx) => (
-                    <li key={idx}>
-                      <span className="bullet-dot">🔎</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Section 5: When to Seek Agricultural Expert Help */}
-              <div className="advisory-section section-expert">
-                <div className="section-header">
-                  <span className="section-icon">👨‍🌾</span>
-                  <h4>{t('section_when_expert_help') || 'When to Seek Agricultural Expert Help'}</h4>
-                </div>
-                <p className="expert-text">{advisory.expertHelp}</p>
-              </div>
-
-              {/* Section 6: Silkworm Batch Safety Card */}
-              <div className={`silkworm-safety-card ${advisory.silkwormSafety === 'safe' ? 'safety-safe' : 'safety-unsafe'}`}>
-                <div className="safety-card-header">
-                  <span className="safety-icon">{advisory.silkwormSafety === 'safe' ? '✅' : '🛑'}</span>
-                  <h4>{t('section_silkworm_safety_title') || 'Silkworm Batch Feeding Safety'}</h4>
-                </div>
-                <p className="safety-summary">
-                  {advisory.silkwormSafety === 'safe' 
-                    ? (t('safe_to_feed') || 'Safe to Feed: Healthy leaf foliar profile supports optimal silkworm nutrition.')
-                    : (t('unsafe_to_feed') || 'UNSAFE FOR FEEDING: High risk of silkworm nutritional distress, digestive disorder, and cocoon quality loss.')}
-                </p>
-                {result.backendReport?.silkworm_impact && (
-                  <p className="safety-details">{result.backendReport.silkworm_impact}</p>
-                )}
-              </div>
-
-              {/* Chemical Disclaimer Footer */}
-              <div className="chemical-regulatory-disclaimer">
-                <span className="disclaimer-icon">📋</span>
-                <p>
-                  {t('chemical_disclaimer_notice') || 'Agricultural chemicals must follow locally approved sericultural package of practices. Always observe mandatory waiting safety periods before feeding harvested leaves to silkworms.'}
-                </p>
-              </div>
-
-              {/* Farm Risk Context Section (Connected to GET /api/risk/current) */}
-              <div className="leaf-farm-risk-container">
-                {farmRisk.loading && (
-                  <div className="farm-risk-loading-card">
-                    <span className="spinner-inline"></span>
-                    <p>{t('farm_risk_loading') || 'Loading farm risk context from Risk Engine...'}</p>
+              {/* SECTION 1: AI LEAF ASSESSMENT */}
+              <div className="advisory-card section-card-ai-assessment">
+                <div className="section-card-header">
+                  <div className="badge-tag-wrap">
+                    <span className="badge-assessment-tag">
+                      {t('section_ai_assessment') || '1. AI Leaf Assessment'}
+                    </span>
+                    <span className="text-preliminary-disclaimer">
+                      ℹ️ {t('preliminary_assessment_notice') || 'AI-based preliminary assessment · Not a certified laboratory diagnosis'}
+                    </span>
                   </div>
-                )}
+                </div>
 
-                {farmRisk.error && !farmRisk.loading && (
-                  <div className="farm-risk-notice-card warning-notice">
-                    <span className="notice-icon">🌐</span>
-                    <div className="notice-text">
-                      <strong>{t('farm_risk_context_title') || 'Current Farm Risk Context'}</strong>
-                      <p>
-                        {farmRisk.authError
-                          ? (t('farm_risk_auth_notice') || 'Please sign in to view integrated farm risk context.')
-                          : (t('farm_risk_unavailable') || 'Farm risk context is temporarily unavailable. The leaf assessment result remains valid.')}
-                      </p>
+                {/* Uploaded Leaf Image Preview + Assessment Summary */}
+                <div className="assessment-media-summary-grid">
+                  {previewUrl && (
+                    <div className="assessment-image-preview-wrap">
+                      <img src={previewUrl} alt="Assessed Mulberry Leaf" className="assessment-leaf-img" />
+                      <span className="img-caption-tag">Assessed Foliar Sample</span>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {farmRisk.data && !farmRisk.loading && farmRisk.data.status === 'INSUFFICIENT_DATA' && (
-                  <div className="farm-risk-notice-card insufficient-notice">
-                    <div className="notice-header">
-                      <span className="notice-icon">📋</span>
-                      <h4 className="notice-title">{t('farm_risk_context_title') || 'Current Farm Risk Context'}</h4>
-                    </div>
-                    <div className="notice-body">
-                      <p className="insufficient-heading">
-                        <strong>{t('insufficient_risk_title') || 'Insufficient farm data for an integrated risk assessment.'}</strong>
-                      </p>
-                      <p className="insufficient-detail">
-                        {farmRisk.data.explanation || (t('insufficient_risk_advice') || 'Complete a climate check or silkworm assessment to build broader farm context.')}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {farmRisk.data && !farmRisk.loading && farmRisk.data.status === 'EVALUATED' && (
-                  <div className="farm-risk-context-card">
-                    <div className="card-header">
-                      <span className="card-icon">🌐</span>
-                      <div>
-                        <h4 className="risk-card-heading">{t('farm_risk_context_title') || 'Current Farm Risk Context'}</h4>
-                        <p className="risk-card-sub">{t('farm_risk_context_subtitle') || 'Integrated sericulture decision-support context evaluated by Risk Engine'}</p>
+                  <div className="assessment-classification-panel">
+                    <div className={`report-header ${advisory.severityLevel === 'low_concern' ? 'status-healthy' : 'status-diseased'}`}>
+                      <div className="result-main">
+                        <span className="result-label">{advisory.statusHuman}</span>
+                        <h2 className="result-disease">{advisory.title}</h2>
+                      </div>
+                      <div className="result-confidence">
+                        <span className="conf-value">{result.confidence}%</span>
+                        <span className="conf-label">{t('confidence') || 'Confidence'}</span>
                       </div>
                     </div>
 
-                    <div className="risk-metrics-row">
-                      <div className="risk-metric-box">
-                        <span className="metric-title">{t('risk_level_label') || 'Risk Level'}</span>
-                        <span className={`risk-level-badge level-${(farmRisk.data.risk_level || '').toLowerCase()}`}>
-                          {farmRisk.data.risk_level}
+                    <div className="assessment-meta-row">
+                      <div className="meta-item">
+                        <span className="meta-item-label">{t('advisory_concern_label') || 'Advisory Risk Level'}</span>
+                        <span className={`meta-concern-badge ${getConcernBadge(advisory.severityLevel).className}`}>
+                          {getConcernBadge(advisory.severityLevel).text}
                         </span>
                       </div>
-                      <div className="risk-metric-box">
-                        <span className="metric-title">{t('priority_index_label') || 'Priority Index'}</span>
-                        <div className="metric-score-wrap">
-                          <span className="metric-score-value">{farmRisk.data.risk_score}</span>
-                          <span className="metric-score-denom">/ 100</span>
-                        </div>
-                        <span className="metric-not-prob">({t('risk_not_a_probability') || 'Decision-support priority index — not a probability'})</span>
+                      <div className="meta-item">
+                        <span className="meta-item-label">{t('confidence') || 'Confidence Level'}</span>
+                        <span className={`meta-conf-badge conf-${confidenceAssessment.level}`}>
+                          {confidenceAssessment.label}
+                        </span>
                       </div>
                     </div>
 
-                    {farmRisk.data.explanation && (
-                      <p className="risk-explanation-text">{farmRisk.data.explanation}</p>
-                    )}
-
-                    {Array.isArray(farmRisk.data.factors) && farmRisk.data.factors.length > 0 && (
-                      <div className="risk-factors-wrap">
-                        <span className="factors-title">Contributing Farm Factors:</span>
-                        <ul className="risk-factors-list">
-                          {farmRisk.data.factors.map((factor, idx) => (
-                            <li key={idx}>• {factor}</li>
-                          ))}
-                        </ul>
+                    {confidenceAssessment.isLow && (
+                      <div className="low-confidence-alert">
+                        <span className="alert-icon">⚠️</span>
+                        <div className="alert-body">
+                          <strong>{confidenceAssessment.label}</strong>
+                          <p>{confidenceAssessment.lowAdvice}</p>
+                        </div>
                       </div>
                     )}
+                  </div>
+                </div>
 
-                    <div className="risk-context-disclaimer">
-                      {t('broader_context_disclaimer') || 'ℹ️ Farm risk context reflects recent ambient, foliar, and rearing records across your farm. It provides holistic decision support and does not alter this individual leaf model prediction.'}
+                {/* Complete 3-Class Prediction Distribution */}
+                {result.probabilities && Object.keys(result.probabilities).length > 0 && (
+                  <div className="prediction-distribution-card">
+                    <div className="distribution-header">
+                      <span className="distribution-icon">📊</span>
+                      <div>
+                        <h4 className="distribution-title">
+                          {t('prediction_distribution_title') || 'Model Prediction Distribution'}
+                        </h4>
+                        <p className="distribution-subtitle">
+                          {t('prediction_distribution_subtitle') || 'Exact model output confidence across all three target leaf classes (not disease outbreak probability)'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="distribution-list">
+                      {['Disease Free leaves', 'Leaf Rust', 'Leaf Spot'].map((clsKey) => {
+                        const rawPct = result.probabilities[clsKey];
+                        if (rawPct === undefined || rawPct === null) return null;
+                        const isTopClass = clsKey.toLowerCase().trim() === result.class?.toLowerCase().trim();
+                        const displayPct = typeof rawPct === 'number' ? rawPct.toFixed(2) : parseFloat(rawPct || 0).toFixed(2);
+                        const barWidth = Math.min(100, Math.max(0, parseFloat(displayPct)));
+                        const classAdvisory = LEAF_DISEASE_ADVISORIES[clsKey]?.[lang] || LEAF_DISEASE_ADVISORIES[clsKey]?.en;
+                        const classDisplayName = classAdvisory?.title || clsKey;
+
+                        return (
+                          <div key={clsKey} className={`distribution-row ${isTopClass ? 'is-top-prediction' : ''}`}>
+                            <div className="dist-row-label">
+                              <div className="dist-name-wrap">
+                                <span className="dist-name">{classDisplayName}</span>
+                                {isTopClass && (
+                                  <span className="top-class-badge">
+                                    ★ {t('top_prediction_tag') || 'Top Assessed Class'}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="dist-pct-num">{displayPct}%</span>
+                            </div>
+                            <div className="dist-track">
+                              <div
+                                className={`dist-fill ${isTopClass ? 'dist-fill-top' : 'dist-fill-secondary'}`}
+                                style={{ width: `${barWidth}%` }}
+                              ></div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* SECTION 2: WHAT THIS RESULT MEANS */}
+              <div className="advisory-card section-card-meaning">
+                <div className="section-card-header">
+                  <span className="section-icon">💡</span>
+                  <h3 className="section-title">{t('section_meaning') || '2. What This Result Means'}</h3>
+                </div>
+                <div className="explanation-card-content">
+                  <p className="explanation-text-primary">
+                    {result.contextualAdvisory?.assessment_summary || (
+                      result.class === 'Disease Free leaves'
+                        ? 'The uploaded leaf shows visual characteristics that are more consistent with Disease Free leaves than the other supported classes. Intact leaf lamina and absence of rust pustules or circular necrotic lesions.'
+                        : `The uploaded leaf shows visual characteristics that are more consistent with ${result.class} than the other supported classes.`
+                    )}
+                  </p>
+                  <p className="explanation-text-secondary">
+                    {advisory.shortExplanation}
+                  </p>
+                </div>
+              </div>
+
+              {/* SECTION 3: CURRENT FARM CONTEXT */}
+              <div className="advisory-card section-card-farm-context">
+                <div className="section-card-header">
+                  <span className="section-icon">🌾</span>
+                  <div>
+                    <h3 className="section-title">{t('section_farm_context') || '3. Current Farm Context'}</h3>
+                    <p className="section-subtitle">Authenticated farm environmental & rearing observations from cloud records</p>
+                  </div>
+                </div>
+
+                <div className="farm-context-grid">
+                  <div className="context-item-box">
+                    <span className="context-item-icon">🐛</span>
+                    <div className="context-item-body">
+                      <span className="context-label">{t('label_rearing_stage') || 'Silkworm Rearing Stage'}</span>
+                      <span className="context-value">
+                        {result.farmContext?.stage && result.farmContext.stage !== 'Not available'
+                          ? result.farmContext.stage
+                          : (farmRisk.data?.stage || t('val_not_available') || 'Not available')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="context-item-box">
+                    <span className="context-item-icon">🌡️</span>
+                    <div className="context-item-body">
+                      <span className="context-label">{t('label_climate_status') || 'Latest Climate Status'}</span>
+                      <span className="context-value">
+                        {result.farmContext?.climate_status && result.farmContext.climate_status !== 'Not available'
+                          ? result.farmContext.climate_status
+                          : (farmRisk.data?.climate_status || t('val_not_available') || 'Not available')}
+                        {result.farmContext?.climate_temperature ? ` (${result.farmContext.climate_temperature}°C, ${result.farmContext.climate_humidity}%)` : ''}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="context-item-box">
+                    <span className="context-item-icon">🩺</span>
+                    <div className="context-item-body">
+                      <span className="context-label">{t('label_silkworm_status') || 'Latest Silkworm Assessment'}</span>
+                      <span className="context-value">
+                        {result.farmContext?.latest_silkworm_assessment && result.farmContext.latest_silkworm_assessment !== 'No recent assessment recorded'
+                          ? result.farmContext.latest_silkworm_assessment
+                          : (t('val_no_recent_assessment') || 'No recent assessment recorded')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="context-item-box">
+                    <span className="context-item-icon">🌿</span>
+                    <div className="context-item-body">
+                      <span className="context-label">{t('label_recent_leaf_activity') || 'Recent Leaf Activity'}</span>
+                      <span className="context-value">
+                        {result.farmContext?.recent_leaf_activity && result.farmContext.recent_leaf_activity !== 'No prior leaf records found'
+                          ? result.farmContext.recent_leaf_activity
+                          : (t('val_no_leaf_records') || 'No prior leaf records found')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION 4: PRIORITY ACTION PLAN */}
+              <div className="advisory-card section-card-priority-plan">
+                <div className="section-card-header">
+                  <span className="section-icon">📋</span>
+                  <div>
+                    <h3 className="section-title">{t('section_priority_plan') || '4. Priority Action Plan'}</h3>
+                    <p className="section-subtitle">Structured operational guidance partitioned by urgency and operational phase</p>
+                  </div>
+                </div>
+
+                <div className="action-plan-categories-grid">
+                  {/* Category 1: Immediate Check */}
+                  {Array.isArray(advisory.immediateActions) && advisory.immediateActions.length > 0 && (
+                    <div className="action-category-card cat-immediate">
+                      <div className="cat-card-header">
+                        <span className="cat-icon">⚡</span>
+                        <h4>{t('cat_immediate_check') || 'Immediate Check'}</h4>
+                      </div>
+                      <ul className="cat-action-list">
+                        {advisory.immediateActions.map((action, idx) => (
+                          <li key={idx}>
+                            <span className="action-bullet">•</span>
+                            <span>{action}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Category 2: Farm Management */}
+                  {Array.isArray(advisory.management) && advisory.management.length > 0 && (
+                    <div className="action-category-card cat-management">
+                      <div className="cat-card-header">
+                        <span className="cat-icon">🌱</span>
+                        <h4>{t('cat_farm_management') || 'Farm Management'}</h4>
+                      </div>
+                      <ul className="cat-action-list">
+                        {advisory.management.map((item, idx) => (
+                          <li key={idx}>
+                            <span className="action-bullet">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Category 3: Monitor */}
+                  {Array.isArray(advisory.monitoring) && advisory.monitoring.length > 0 && (
+                    <div className="action-category-card cat-monitor">
+                      <div className="cat-card-header">
+                        <span className="cat-icon">🔍</span>
+                        <h4>{t('cat_monitor') || 'Monitor'}</h4>
+                      </div>
+                      <ul className="cat-action-list">
+                        {advisory.monitoring.map((item, idx) => (
+                          <li key={idx}>
+                            <span className="action-bullet">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Category 4: Verify / Escalate */}
+                  {advisory.expertHelp && (
+                    <div className="action-category-card cat-verify">
+                      <div className="cat-card-header">
+                        <span className="cat-icon">👨‍🌾</span>
+                        <h4>{t('cat_verify_escalate') || 'Verify / Escalate'}</h4>
+                      </div>
+                      <p className="cat-verify-text">
+                        {advisory.expertHelp}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Silkworm Batch Safety Card */}
+                <div className={`silkworm-safety-card ${advisory.silkwormSafety === 'safe' ? 'safety-safe' : 'safety-unsafe'}`}>
+                  <div className="safety-card-header">
+                    <span className="safety-icon">{advisory.silkwormSafety === 'safe' ? '✅' : '🛑'}</span>
+                    <h4>{t('section_silkworm_safety_title') || 'Silkworm Batch Feeding Safety'}</h4>
+                  </div>
+                  <p className="safety-summary">
+                    {advisory.silkwormSafety === 'safe'
+                      ? (t('safe_to_feed') || 'A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.')
+                      : (t('unsafe_to_feed') || 'UNSAFE FOR FEEDING: High risk of silkworm nutritional distress, digestive disorder, and cocoon quality loss.')}
+                  </p>
+                  {result.backendReport?.silkworm_impact && (
+                    <p className="safety-details">{result.backendReport.silkworm_impact}</p>
+                  )}
+                </div>
+
+                {/* Chemical Safety Disclaimer */}
+                <div className="chemical-safety-disclaimer-box">
+                  <div className="disclaimer-title-row">
+                    <span className="disclaimer-icon">⚠️</span>
+                    <strong>{t('chem_safety_disclaimer_title') || 'Chemical Safety & Decision-Support Notice'}</strong>
+                  </div>
+                  <p className="disclaimer-text">
+                    {t('chem_safety_disclaimer_text') || 'Fungicide information is provided as decision support and not a chemical prescription. Product use must strictly follow the official product label, local Central Silk Board / Department of Sericulture recommendations, and verified safe feeding waiting intervals.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* SECTION 5: WHAT TO MONITOR */}
+              <div className="advisory-card section-card-monitoring">
+                <div className="section-card-header">
+                  <span className="section-icon">☑️</span>
+                  <div>
+                    <h3 className="section-title">{t('section_monitoring_checklist') || '5. What to Monitor'}</h3>
+                    <p className="section-subtitle">Recommended field verification steps derived from verified agricultural knowledge</p>
+                  </div>
+                </div>
+
+                <div className="monitoring-checklist-container">
+                  {[
+                    "Inspect nearby leaves across the plot for similar visible foliar symptoms",
+                    "Observe whether similar symptoms appear on newly emerging shoots or adjacent rows",
+                    "Reassess foliar health if yellowing, rust pustules, or dark spots persist after 48-72 hours",
+                    "Record another assessment in SeriSense AI when ambient weather or foliar conditions shift"
+                  ].map((checkItem, idx) => (
+                    <label key={idx} className="checklist-item-row">
+                      <input type="checkbox" className="checklist-checkbox" defaultChecked={idx === 0} />
+                      <span className="checklist-item-text">{checkItem}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* SECTION 6: FARM RISK CONTEXT (SericultureRiskEngine Integration) */}
+              <div className="advisory-card section-card-farm-risk">
+                <div className="section-card-header">
+                  <span className="section-icon">🌐</span>
+                  <div>
+                    <h3 className="section-title">{t('section_farm_risk') || '6. Farm Risk Context'}</h3>
+                    <p className="section-subtitle">{t('farm_risk_context_subtitle') || 'Integrated sericulture decision-support context evaluated by Risk Engine'}</p>
+                  </div>
+                </div>
+
+                <div className="leaf-farm-risk-container">
+                  {farmRisk.loading && (
+                    <div className="farm-risk-loading-card">
+                      <span className="spinner-inline"></span>
+                      <p>{t('farm_risk_loading') || 'Loading farm risk context from Risk Engine...'}</p>
+                    </div>
+                  )}
+
+                  {farmRisk.error && !farmRisk.loading && (
+                    <div className="farm-risk-notice-card warning-notice">
+                      <span className="notice-icon">🌐</span>
+                      <div className="notice-text">
+                        <strong>{t('farm_risk_context_title') || 'Current Farm Risk Context'}</strong>
+                        <p>
+                          {farmRisk.authError
+                            ? (t('farm_risk_auth_notice') || 'Please sign in to view integrated farm risk context.')
+                            : (t('farm_risk_unavailable') || 'Farm risk context is temporarily unavailable. The leaf assessment result remains valid.')}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {farmRisk.data && !farmRisk.loading && farmRisk.data.status === 'INSUFFICIENT_DATA' && (
+                    <div className="farm-risk-notice-card insufficient-notice">
+                      <div className="notice-header">
+                        <span className="notice-icon">📋</span>
+                        <h4 className="notice-title">{t('farm_risk_context_title') || 'Current Farm Risk Context'}</h4>
+                      </div>
+                      <div className="notice-body">
+                        <p className="insufficient-heading">
+                          <strong>{t('insufficient_risk_title') || 'Insufficient farm data for an integrated risk assessment.'}</strong>
+                        </p>
+                        <p className="insufficient-detail">
+                          {farmRisk.data.explanation || (t('insufficient_risk_advice') || 'Complete a climate check or silkworm assessment to build broader farm context.')}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {farmRisk.data && !farmRisk.loading && farmRisk.data.status === 'EVALUATED' && (
+                    <div className="farm-risk-context-card">
+                      <div className="risk-metrics-row">
+                        <div className="risk-metric-box">
+                          <span className="metric-title">{t('risk_level_label') || 'Risk Level'}</span>
+                          <span className={`risk-level-badge level-${(farmRisk.data.risk_level || '').toLowerCase()}`}>
+                            {farmRisk.data.risk_level}
+                          </span>
+                        </div>
+                        <div className="risk-metric-box">
+                          <span className="metric-title">{t('priority_index_label') || 'Priority Index'}</span>
+                          <div className="metric-score-wrap">
+                            <span className="metric-score-value">{farmRisk.data.risk_score}</span>
+                            <span className="metric-score-denom">/ 100</span>
+                          </div>
+                          <span className="metric-not-prob">
+                            Decision-Support Priority Index — Not a probability
+                          </span>
+                        </div>
+                      </div>
+
+                      {farmRisk.data.explanation && (
+                        <p className="risk-explanation-text">{farmRisk.data.explanation}</p>
+                      )}
+
+                      {Array.isArray(farmRisk.data.factors) && farmRisk.data.factors.length > 0 && (
+                        <div className="risk-factors-wrap">
+                          <span className="factors-title">Contributing Farm Factors:</span>
+                          <ul className="risk-factors-list">
+                            {farmRisk.data.factors.map((factor, idx) => (
+                              <li key={idx}>• {factor}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {Array.isArray(farmRisk.data.priority_actions) && farmRisk.data.priority_actions.length > 0 && (
+                        <div className="risk-priority-actions-wrap">
+                          <span className="factors-title">Engine Priority Actions:</span>
+                          <ul className="risk-factors-list">
+                            {farmRisk.data.priority_actions.map((act, idx) => (
+                              <li key={idx}>⚡ {act}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="risk-context-disclaimer">
+                        {t('broader_context_disclaimer') || 'ℹ️ Farm risk context reflects recent ambient, foliar, and rearing records across your farm. It provides holistic decision support and does not alter this individual leaf model prediction.'}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* SECTION 7: EXPERT VERIFICATION */}
+              <div className="advisory-card section-card-expert-verification">
+                <div className="section-card-header">
+                  <span className="section-icon">🏛️</span>
+                  <h3 className="section-title">{t('section_expert_verification') || '7. Expert Verification'}</h3>
+                </div>
+                <div className="expert-verification-body">
+                  <p className="expert-verification-notice">
+                    {t('expert_verification_text') || 'This assessment is based on image classification and available farm records. It does not replace laboratory or field-expert confirmation. Consider verification by a local sericulture/agriculture extension officer if symptoms persist or spread.'}
+                  </p>
+                </div>
               </div>
 
               {/* WhatsApp Share Button */}

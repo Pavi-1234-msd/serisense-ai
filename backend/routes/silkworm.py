@@ -1,4 +1,3 @@
-import json
 import uuid
 from flask import Blueprint, request, jsonify, current_app, g
 from middleware.auth import firebase_auth_required
@@ -6,7 +5,6 @@ from firebase.firestore_service import (
     save_silkworm_diagnosis_firestore,
     get_user_silkworm_history_firestore
 )
-from models.database import db, SilkwormDiagnosis
 
 silkworm_bp = Blueprint('silkworm', __name__)
 
@@ -19,8 +17,9 @@ def get_symptoms_list():
             'success': True,
             'symptoms': symptoms
         }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 @silkworm_bp.route('/diagnose', methods=['POST'])
@@ -28,13 +27,19 @@ def get_symptoms_list():
 def diagnose_silkworm():
     try:
         uid = g.uid
-        data = request.get_json() or {}
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(success=False, message='A JSON object is required.'), 400
         selected_symptoms = data.get('symptoms', [])
 
         if not selected_symptoms:
             return jsonify({'success': False, 'message': 'Please select at least one symptom'}), 400
 
         silkworm_service = current_app.config['SILKWORM_SERVICE']
+        known = {item['id'] for item in silkworm_service.get_symptoms()}
+        if not isinstance(selected_symptoms, list) or any(
+                not isinstance(item, str) or item not in known for item in selected_symptoms):
+            return jsonify(success=False, message='Select symptoms from the list.'), 400
         result = silkworm_service.diagnose(selected_symptoms)
 
         if not result.get('success'):
@@ -68,23 +73,11 @@ def diagnose_silkworm():
             context=context
         )
 
-        # 2. Legacy Dual-Write to SQLite (Fallback/Reference)
-        try:
-            diag_record = SilkwormDiagnosis(
-                user_id=1,  # Legacy integer placeholder
-                selected_symptoms=json.dumps(selected_symptoms),
-                predicted_disease=top_match['name'],
-                match_percentage=top_match['match_percentage'],
-                disease_type=top_match['type']
-            )
-            db.session.add(diag_record)
-            db.session.commit()
-        except Exception as db_err:
-            current_app.logger.warning(f"SQLite dual-write failed (non-critical): {db_err}")
-            db.session.rollback()
+        if not fs_id:
+            return jsonify(success=False, message='Assessment could not be saved. Please retry.'), 503
 
-        result['diagnosisId'] = fs_id or diagnosis_id
-        result['id'] = fs_id or diagnosis_id
+        result['diagnosisId'] = fs_id
+        result['id'] = fs_id
         result['createdAt'] = fs_doc.get('createdAtIso') if fs_doc else None
         result['context'] = context
 
@@ -94,9 +87,9 @@ def diagnose_silkworm():
             'data': result
         }), 200
 
-    except Exception as e:
-        current_app.logger.error(f"[ERROR] Silkworm diagnosis failed: {e}", exc_info=True)
-        return jsonify({'success': False, 'message': f'Diagnosis failure: {str(e)}'}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
 
 @silkworm_bp.route('/history', methods=['GET'])
@@ -109,5 +102,6 @@ def get_silkworm_history():
             'success': True,
             'history': history
         }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500

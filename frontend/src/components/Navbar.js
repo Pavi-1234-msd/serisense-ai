@@ -11,31 +11,52 @@ function Navbar() {
   const { lang, changeLanguage, t, languages } = useLanguage();
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isApiLive, setIsApiLive] = useState(null); // null = checking, true = live, false = offline
+  const [status, setStatus] = useState('checking');
+  const isApiLive = status === 'live';
 
-  // Check backend health periodically
   useEffect(() => {
-    let isMounted = true;
+    let stopped = false;
+    let checking = false;
+    let timer;
+    let failures = 0;
 
     const verifyBackend = async () => {
+      if (stopped || checking) return;
+      clearTimeout(timer);
+      if (!navigator.onLine) {
+        setStatus('offline');
+        return;
+      }
+      checking = true;
+      let delay = 60000;
       try {
         const res = await checkApiHealth();
-        if (isMounted) {
-          setIsApiLive(res && res.status === 'healthy');
-        }
+        if (!stopped) setStatus(res?.status === 'healthy' ? 'live' : 'degraded');
+        failures = 0;
       } catch (err) {
-        if (isMounted) {
-          setIsApiLive(false);
+        const code = err.response?.status;
+        if (!stopped) setStatus(code === 429 ? 'busy' : code === 503 ? 'degraded' : 'unavailable');
+        const retry = Number(err.response?.headers?.['retry-after']);
+        delay = Math.max(Math.min(300000, 30000 * 2 ** Math.min(++failures, 4)),
+          Number.isFinite(retry) ? Math.min(retry * 1000, 3600000) : 0);
+      } finally {
+        checking = false;
+        if (!stopped) {
+          if (!navigator.onLine) setStatus('offline');
+          timer = setTimeout(verifyBackend, delay);
         }
       }
     };
 
+    const offline = () => setStatus('offline');
     verifyBackend();
-    const interval = setInterval(verifyBackend, 20000);
-
+    window.addEventListener('online', verifyBackend);
+    window.addEventListener('offline', offline);
     return () => {
-      isMounted = false;
-      clearInterval(interval);
+      stopped = true;
+      clearTimeout(timer);
+      window.removeEventListener('online', verifyBackend);
+      window.removeEventListener('offline', offline);
     };
   }, []);
 
@@ -130,10 +151,10 @@ function Navbar() {
             {/* Dynamic Live / Offline Status Pill */}
             <div
               className={`demo-mode-pill ${isApiLive ? 'api-live' : 'api-offline'}`}
-              title={isApiLive ? "Connected to live Render cloud backend" : "Backend waking up / using offline mode"}
+              title={t('service_' + status)}
             >
               <span className="demo-dot">{isApiLive ? '🟢' : '🟡'}</span>
-              <span className="demo-text">{isApiLive ? 'Live API' : 'Offline'}</span>
+              <span className="demo-text">{t('service_' + status)}</span>
             </div>
           </div>
         </div>

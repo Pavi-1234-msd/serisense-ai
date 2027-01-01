@@ -1,11 +1,12 @@
 import os
+import secrets
 from datetime import timedelta
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'serisense-secret-key-cse-final-year-2026')
-    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'serisense-jwt-super-secret-key-2026')
+    SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or secrets.token_hex(32)
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=30) # Extended token expiration for convenience
 
     # Database Configuration: PostgreSQL in production, SQLite fallback for local dev

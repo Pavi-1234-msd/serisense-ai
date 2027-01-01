@@ -68,6 +68,7 @@ def get_dashboard_summary():
             'current_alert': alert
         }), 200
 
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
+    except Exception:
+        current_app.logger.exception('Request failed')
+        return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
