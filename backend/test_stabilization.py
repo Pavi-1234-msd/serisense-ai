@@ -124,3 +124,35 @@ class StabilizationTests(unittest.TestCase):
     def test_auth_required(self):
         for path in ("leaf/history", "climate/history", "silkworm/history", "dashboard/summary"):
             self.assertEqual(self.client.get("/api/" + path).status_code, 401)
+
+    @patch("routes.auth.get_firestore_db")
+    def test_profile_auth_and_reserved_fields(self, database):
+        path = "/api/auth/firebase/profile"
+        self.assertEqual(self.client.get(path).status_code, 401)
+        for data in ({"role": "admin"}, {"uid": "x"}, {"password": "invalid"},
+                     {"phone": []}, {"preferred_language": "unknown"}):
+            self.assertEqual(self.client.put(path, headers=self.headers, json=data).status_code, 400)
+        database.assert_not_called()
+
+    @patch("routes.auth.get_firestore_db")
+    @patch("routes.auth.save_farmer_profile")
+    def test_profile_owner(self, save, database):
+        path = "/api/auth/firebase/profile"
+        users = database.return_value.collection.return_value
+        ref = users.document.return_value
+        ref.get.return_value.to_dict.return_value = {"full_name": "Test", "private": "hidden"}
+        response = self.client.put(path, headers=self.headers, json={"full_name": " Test "})
+        self.assertEqual(response.status_code, 200)
+        users.document.assert_called_with("farmer-a")
+        self.assertEqual(save.call_args.args[-1], {"full_name": "Test"})
+        self.assertEqual(response.json["user"]["uid"], "farmer-a")
+        self.assertNotIn("private", response.json["user"])
+        self.assertEqual(self.client.get(path, headers=self.headers).json, response.json)
+        save.assert_called_once()
+
+    @patch.dict("os.environ", {"FIREBASE_STORAGE_BUCKET": ""})
+    @patch("firebase.firestore_service.storage.bucket")
+    def test_assessment_only_skips_bucket(self, bucket):
+        from firebase.firestore_service import upload_leaf_image_to_storage
+        self.assertIsNone(upload_leaf_image_to_storage("owner", "photo.jpg", b"test"))
+        bucket.assert_not_called()

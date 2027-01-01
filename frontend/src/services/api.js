@@ -55,6 +55,14 @@ export const getFirebaseMe = async () => {
   return res.data;
 };
 
+export async function farmerProfile(uid, changes) {
+  if (!uid || auth.currentUser?.uid !== uid) throw new Error('Session changed');
+  const path = '/auth/firebase/profile';
+  const { data } = changes ? await api.put(path, changes) : await api.get(path);
+  if (data.user?.uid !== uid || auth.currentUser?.uid !== uid) throw new Error('Session changed');
+  return data.user;
+}
+
 // --- Auth APIs ---
 export const registerUser = async (userData) => {
   const res = await api.post('/auth/register', userData);

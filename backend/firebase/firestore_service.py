@@ -1,4 +1,5 @@
 import uuid
+import os
 from datetime import datetime
 import firebase_admin
 from firebase_admin import firestore, storage
@@ -16,6 +17,9 @@ def upload_leaf_image_to_storage(uid, prediction_id, image_bytes, content_type='
     Uploads leaf image to Firebase Storage under path: leaf-images/{uid}/{prediction_id}
     Returns image path/URL. Fallbacks gracefully if bucket is not configured.
     """
+    # Assessments are retained independently. Only persist photos when explicitly enabled.
+    if not os.getenv('FIREBASE_STORAGE_BUCKET', '').strip():
+        return None
     storage_path = f"leaf-images/{uid}/{prediction_id}"
     try:
         bucket = storage.bucket()

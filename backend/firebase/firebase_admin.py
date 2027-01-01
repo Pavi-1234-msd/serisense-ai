@@ -47,8 +47,6 @@ def init_firebase_admin():
 
     try:
         bucket = os.getenv('FIREBASE_STORAGE_BUCKET')
-        if not bucket and getattr(cred, 'project_id', None) == 'serisense-ai':
-            bucket = 'serisense-ai.firebasestorage.app'
         options = {'storageBucket': bucket} if bucket else {}
         if cred:
             _firebase_app = firebase_admin.initialize_app(cred, options or None)

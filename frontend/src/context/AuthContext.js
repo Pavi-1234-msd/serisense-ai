@@ -8,12 +8,11 @@ import {
 } from 'firebase/auth';
 import { 
   doc, 
-  getDoc, 
   runTransaction,
-  updateDoc, 
   onSnapshot, 
   serverTimestamp 
 } from 'firebase/firestore';
+import { farmerProfile } from '../services/api';
 import { auth, db } from '../firebase';
 
 const AuthContext = createContext();
@@ -33,7 +32,15 @@ export function initializeProfile(ref, profile, registering = false) {
     for (const key of ['role', 'uid', 'email', 'createdAt']) delete changes[key];
     transaction.update(ref, changes);
     return { ...existing, ...changes };
+  }).catch(error => {
+    if (error.code !== 'permission-denied') throw error;
+    return farmerProfile(profile.uid, registering ? editableFields(profile) : undefined);
   });
+}
+
+function editableFields(profile) {
+  const fields = ['full_name', 'phone', 'farm_name', 'village', 'district', 'state', 'preferred_language'];
+  return Object.fromEntries(fields.map(key => [key, profile[key]]));
 }
 
 export const AuthProvider = ({ children }) => {
@@ -136,9 +143,18 @@ export const AuthProvider = ({ children }) => {
             }
           }
           setLoading(false);
-        }, (err) => {
-          console.error('Firestore user profile listener error:', err);
-          setUser(formatUserProfile(fbUser.uid, fbUser.email, {}));
+        }, async () => {
+          // A project may allow profile access only through the authenticated API.
+          try {
+            const profile = await farmerProfile(fbUser.uid);
+            if (auth.currentUser?.uid !== fbUser.uid) return;
+            setUser(current => current?.uid === fbUser.uid ? current :
+              formatUserProfile(fbUser.uid, fbUser.email, profile));
+          } catch {
+            if (auth.currentUser?.uid !== fbUser.uid) return;
+            setUser(current => current?.uid === fbUser.uid ? current :
+              formatUserProfile(fbUser.uid, fbUser.email));
+          }
           setLoading(false);
         });
       } else {
@@ -203,12 +219,7 @@ export const AuthProvider = ({ children }) => {
       const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
       const uid = credential.user.uid;
 
-      // Retrieve user profile document from Firestore
-      const docSnap = await getDoc(doc(db, 'users', uid));
-      let profileData = {};
-      if (docSnap.exists()) {
-        profileData = docSnap.data();
-      }
+      const profileData = await farmerProfile(uid);
 
       const formattedUser = formatUserProfile(uid, credential.user.email, profileData);
       setUser(formattedUser);
@@ -228,8 +239,6 @@ export const AuthProvider = ({ children }) => {
 
     try {
       const uid = firebaseUser.uid;
-      const userRef = doc(db, 'users', uid);
-
       // Build safe update object — NEVER allow changing uid or role
       const updateData = {
         full_name: (formData.full_name || '').trim(),
@@ -242,15 +251,14 @@ export const AuthProvider = ({ children }) => {
         updatedAt: serverTimestamp()
       };
 
-      await updateDoc(userRef, updateData);
+      const saved = await farmerProfile(uid, editableFields(updateData));
 
       // Update password if provided
       if (formData.password && formData.password.trim() !== '') {
         await updatePassword(firebaseUser, formData.password.trim());
       }
 
-      const updatedSnap = await getDoc(userRef);
-      const updatedUser = formatUserProfile(uid, firebaseUser.email, updatedSnap.data());
+      const updatedUser = formatUserProfile(uid, firebaseUser.email, saved);
       setUser(updatedUser);
 
       return { success: true, user: updatedUser };

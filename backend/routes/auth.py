@@ -1,4 +1,7 @@
-from flask import current_app, Blueprint, request, jsonify
+from flask import current_app, Blueprint, request, jsonify, g
+from firebase_admin import firestore
+from firebase.firestore_service import get_firestore_db
+from middleware.auth import firebase_auth_required
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from datetime import datetime
 from models.database import db, User
@@ -143,8 +146,6 @@ def update_profile():
 
 
 # --- NEW: Firebase Admin ID Token Verified Endpoint ---
-from flask import g
-from middleware.auth import firebase_auth_required
 
 @auth_bp.route('/firebase/me', methods=['GET'])
 @firebase_auth_required
@@ -174,3 +175,48 @@ def get_firebase_current_user():
         current_app.logger.exception('Request failed')
         return jsonify({'success': False, 'message': 'Request failed. Please retry.'}), 500
 
+
+PROFILE_FIELDS = frozenset({
+    'full_name', 'phone', 'farm_name', 'village', 'district', 'state', 'preferred_language'
+})
+
+
+@firestore.transactional
+def save_farmer_profile(transaction, ref, uid, email, changes):
+    snapshot = ref.get(transaction=transaction)
+    fields = {**changes, 'updatedAt': firestore.SERVER_TIMESTAMP}
+    if snapshot.exists:
+        transaction.update(ref, fields)
+    else:
+        transaction.create(ref, {
+            **fields, 'uid': uid, 'email': email, 'role': 'farmer',
+            'createdAt': firestore.SERVER_TIMESTAMP,
+        })
+
+
+@auth_bp.route('/firebase/profile', methods=['GET', 'PUT'])
+@firebase_auth_required
+def firebase_profile():
+    """Only the signed-in owner can read or edit their farmer details."""
+    changes = None
+    if request.method == 'PUT':
+        data = request.get_json(silent=True)
+        if (not isinstance(data, dict) or not data or set(data) - PROFILE_FIELDS
+                or any(not isinstance(v, str) or len(v) > 256 for v in data.values())):
+            return jsonify(success=False, message='Invalid profile fields.'), 400
+        changes = {key: value.strip() for key, value in data.items()}
+        if changes.get('preferred_language', 'en') not in {'en', 'ta', 'kn', 'te', 'hi'}:
+            return jsonify(success=False, message='Invalid language.'), 400
+    try:
+        store = get_firestore_db()
+        ref = store.collection('users').document(g.uid)
+        if changes is not None:
+            save_farmer_profile(store.transaction(), ref, g.uid, g.email, changes)
+        profile = ref.get(timeout=8).to_dict() or {}
+        readable = PROFILE_FIELDS | {'createdAt', 'updatedAt', 'role', 'rearing_capacity',
+                                     'displayName', 'farmName', 'preferredLanguage', 'rearingCapacity'}
+        public = {k: v for k, v in profile.items() if k in readable}
+        return jsonify(success=True, user={**public, 'uid': g.uid, 'email': g.email}), 200
+    except Exception:
+        current_app.logger.exception('Profile storage unavailable')
+        return jsonify(success=False, message='Profile unavailable. Please retry.'), 503
