@@ -534,9 +534,11 @@ export function analyzeClimateVariance(stageKey, currentTemp, currentHumidity) {
 
   // Overall Severity
   let overallStatus = 'SAFE';
-  if (Math.abs(tempDelta) >= 3.0 || Math.abs(humDelta) >= 8.0) {
+  // Compare unrounded readings with the same limits used for saved checks.
+  if (t < rules.ideal_temp_min - 2 || t > rules.ideal_temp_max + 2 ||
+      h < rules.ideal_hum_min - 5 || h > rules.ideal_hum_max + 5) {
     overallStatus = 'CRITICAL';
-  } else if (tempDelta !== 0 || humDelta !== 0) {
+  } else if (tempStatus !== 'optimal' || humStatus !== 'optimal') {
     overallStatus = 'WARNING';
   }
 

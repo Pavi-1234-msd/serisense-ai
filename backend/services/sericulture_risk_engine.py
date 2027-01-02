@@ -13,33 +13,13 @@ IMPORTANT CONSTRAINTS:
 
 from typing import Dict, Any, List, Optional
 
-# Verified Stage-Specific Climate Envelopes (from project knowledge base)
-CLIMATE_STAGE_ENVELOPES = {
-    "Egg": {
-        "ideal_temp_min": 24.0, "ideal_temp_max": 25.0,
-        "ideal_humidity_min": 80.0, "ideal_humidity_max": 85.0
-    },
-    "Instar 1": {
-        "ideal_temp_min": 26.0, "ideal_temp_max": 28.0,
-        "ideal_humidity_min": 85.0, "ideal_humidity_max": 90.0
-    },
-    "Instar 2": {
-        "ideal_temp_min": 26.0, "ideal_temp_max": 28.0,
-        "ideal_humidity_min": 85.0, "ideal_humidity_max": 90.0
-    },
-    "Instar 3": {
-        "ideal_temp_min": 25.0, "ideal_temp_max": 27.0,
-        "ideal_humidity_min": 80.0, "ideal_humidity_max": 85.0
-    },
-    "Instar 4": {
-        "ideal_temp_min": 23.0, "ideal_temp_max": 26.0,
-        "ideal_humidity_min": 70.0, "ideal_humidity_max": 80.0
-    },
-    "Instar 5": {
-        "ideal_temp_min": 22.0, "ideal_temp_max": 25.0,
-        "ideal_humidity_min": 65.0, "ideal_humidity_max": 75.0
-    }
-}
+import json
+from pathlib import Path
+
+# Use the same stage limits as the climate calculation.
+CLIMATE_STAGE_ENVELOPES = json.loads(
+    (Path(__file__).resolve().parents[1] / "knowledge_base" / "climate_rules.json").read_text(encoding="utf8")
+)
 
 # Confidence threshold below which an ML prediction requires verification
 # rather than aggressive disease escalation
@@ -75,7 +55,7 @@ class SericultureRiskEngine:
         has_climate = climate_record is not None and climate_record.get('temperature') is not None and climate_record.get('humidity') is not None
         has_silkworm = silkworm_record is not None and (
             bool(silkworm_record.get('predictedDisease')) or 
-            bool(silkworm_record.get('top_match')) or 
+            bool(silkworm_record.get('topMatch') or silkworm_record.get('top_match')) or
             bool(silkworm_record.get('selectedSymptoms'))
         )
 
@@ -174,7 +154,7 @@ class SericultureRiskEngine:
             except (ValueError, TypeError):
                 leaf_conf = 0.0
 
-            if leaf_disease == 'Disease Free leaves':
+            if leaf_disease == 'Disease Free leaves' and leaf_conf >= CONFIDENCE_VERIFICATION_THRESHOLD:
                 triggered_rules.append({
                     "rule_id": "LEAF_DISEASE_FREE",
                     "category": "LEAF",
@@ -190,7 +170,7 @@ class SericultureRiskEngine:
                     "category": "LEAF",
                     "severity": "MODERATE",
                     "points": SEVERITY_POINTS["MODERATE"],
-                    "factor": f"AI model flagged potential {leaf_disease}, but with low confidence ({leaf_conf:.1f}%).",
+                    "factor": f"The image classification needs verification ({leaf_conf:.1f}% confidence, top class {leaf_disease}).",
                     "action": "Capture a clearer, well-lit photo of the leaf or consult a local sericulture extension officer before applying crop treatments."
                 })
             else:
@@ -293,7 +273,8 @@ class SericultureRiskEngine:
 
         # Rule 3: High humidity + Leaf disease / Silkworm symptoms
         high_humidity_active = any(r['rule_id'] == 'CLIMATE_HIGH_HUMIDITY' for r in triggered_rules)
-        if high_humidity_active and (has_leaf and leaf_disease in ('Leaf Rust', 'Leaf Spot') or silkworm_abnormal):
+        if high_humidity_active and (silkworm_abnormal or (leaf_conf >= CONFIDENCE_VERIFICATION_THRESHOLD
+                                                            and leaf_disease in ('Leaf Rust', 'Leaf Spot'))):
             triggered_rules.append({
                 "rule_id": "CROSS_HUMIDITY_PATHOLOGY_RISK",
                 "category": "CROSS_MODULE",

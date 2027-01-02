@@ -539,7 +539,7 @@ export function getConfidenceAssessment(confidenceScore, lang = 'en') {
 
   if (score >= 85) {
     return { level: 'high', score, label: text.high, isLow: false, lowAdvice: null };
-  } else if (score >= 65) {
+  } else if (score >= 70) {
     return { level: 'moderate', score, label: text.moderate, isLow: false, lowAdvice: null };
   } else {
     return { level: 'lower', score, label: text.lower, isLow: true, lowAdvice: text.lowAdvice };

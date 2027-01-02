@@ -40,10 +40,15 @@ def diagnose_silkworm():
         if not isinstance(selected_symptoms, list) or any(
                 not isinstance(item, str) or item not in known for item in selected_symptoms):
             return jsonify(success=False, message='Select symptoms from the list.'), 400
+        stage = data.get('stage')
+        if stage not in (None, '', 'Not sure') and (
+                not isinstance(stage, str) or stage not in current_app.config['CLIMATE_SERVICE'].rules):
+            return jsonify(success=False, message='Select a valid rearing stage.'), 400
+        selected_symptoms = list(dict.fromkeys(selected_symptoms))
         result = silkworm_service.diagnose(selected_symptoms)
 
         if not result.get('success'):
-            return jsonify({'success': False, 'message': result.get('message', 'Diagnosis failed')}), 400
+            return jsonify(result), 400
 
         diagnosis_id = str(uuid.uuid4())
         top_match = result['top_match']

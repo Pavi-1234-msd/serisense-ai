@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timezone
+from services.farm_context import farm_context, HISTORY_LIMIT
 from flask import Blueprint, jsonify, current_app, g
 from middleware.auth import firebase_auth_required
 from firebase.firestore_service import (
@@ -29,37 +30,14 @@ def get_current_risk():
         uid = g.uid
 
         # Fetch recent records for the authenticated farmer
-        leaf_history = get_user_leaf_history_firestore(uid, limit=10)
-        climate_history = get_user_climate_history_firestore(uid, limit=10)
-        silkworm_history = get_user_silkworm_history_firestore(uid, limit=10)
+        leaf_history = get_user_leaf_history_firestore(uid, limit=HISTORY_LIMIT)
+        climate_history = get_user_climate_history_firestore(uid, limit=HISTORY_LIMIT)
+        silkworm_history = get_user_silkworm_history_firestore(uid, limit=HISTORY_LIMIT)
 
-        latest_leaf = leaf_history[0] if leaf_history else None
-        latest_climate = climate_history[0] if climate_history else None
-        latest_silkworm = silkworm_history[0] if silkworm_history else None
-
-        # Build combined chronological event list for repeated event analysis
-        all_events = []
-        for l in leaf_history:
-            all_events.append({
-                'type': 'leaf',
-                'disease': l.get('disease'),
-                'status': l.get('disease'),
-                'createdAt': l.get('createdAtIso') or l.get('createdAt')
-            })
-        for c in climate_history:
-            all_events.append({
-                'type': 'climate',
-                'status': c.get('status'),
-                'createdAt': c.get('createdAtIso') or c.get('createdAt')
-            })
-        for s in silkworm_history:
-            top_m = s.get('topMatch') or s.get('top_match') or {}
-            all_events.append({
-                'type': 'silkworm',
-                'disease': s.get('predictedDisease') or top_m.get('name'),
-                'status': s.get('predictedDisease') or top_m.get('name'),
-                'createdAt': s.get('createdAtIso') or s.get('createdAt')
-            })
+        latest, all_events, evidence = farm_context(leaf_history, climate_history, silkworm_history)
+        latest_leaf = latest["leaf"]
+        latest_climate = latest["climate"]
+        latest_silkworm = latest["silkworm"]
 
         # Evaluate through the pure, deterministic risk engine
         evaluation = SericultureRiskEngine.evaluate(
@@ -99,7 +77,8 @@ def get_current_risk():
                     "created_at": latest_silkworm.get('createdAtIso') if latest_silkworm else None
                 } if latest_silkworm else None
             },
-            "generated_at": datetime.utcnow().isoformat()
+            "evidence": evidence,
+            "generated_at": datetime.now(timezone.utc).isoformat()
         }
 
         return jsonify(response_payload), 200

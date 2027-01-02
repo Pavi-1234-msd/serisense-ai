@@ -52,8 +52,8 @@ class SilkwormService:
                 'match_percentage': round(match_pct, 1),
                 'matched_count': len(matched_symptoms),
                 'total_symptoms': len(disease_symptoms),
-                'matched_symptoms': list(matched_symptoms),
-                'unmatched_symptoms': list(unmatched_symptoms),
+                'matched_symptoms': sorted(matched_symptoms),
+                'unmatched_symptoms': sorted(unmatched_symptoms),
                 'cause': disease.get('cause', ''),
                 'treatment': disease.get('treatment', ''),
                 'prevention': disease.get('prevention', []),
@@ -66,6 +66,12 @@ class SilkwormService:
 
         if not top_match or top_match['matched_count'] == 0:
             return {'success': False, 'message': 'Insufficient evidence for a match.'}
+
+        tied = [item for item in scores if item['match_percentage'] == top_match['match_percentage']]
+        shared_sign = sum(item['matched_count'] == len(selected_set) for item in scores) > 1
+        if len(tied) > 1 or shared_sign:
+            return {'success': False, 'reason_code': 'ambiguous_symptoms',
+                    'message': 'These signs fit multiple conditions. Select another observed sign or seek expert review.'}
 
         return {
             'success': True,

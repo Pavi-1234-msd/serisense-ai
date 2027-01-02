@@ -14,7 +14,9 @@ function ClimateAdvisory() {
   const [loading, setLoading] = useState(false);
   // Preview locally. Only an explicit submission creates a farm observation.
   const [saved, setReport] = useState(null);
-  const report = saved?.stage === stage && saved.temperature === Number(temp)
+  const valid = temp !== '' && Number.isFinite(Number(temp)) && Number(temp) > 0
+    && humidity !== '' && Number(humidity) >= 0 && Number(humidity) <= 100;
+  const report = valid && saved?.stage === stage && saved.temperature === Number(temp)
     && saved.humidity === Number(humidity) ? saved : null;
   const [error, setError] = useState(null);
 
@@ -32,6 +34,7 @@ function ClimateAdvisory() {
     }
 
     setError(null);
+    setReport(null);
     setLoading(true);
 
     try {
@@ -224,6 +227,7 @@ _Sri Krishna College of Technology_`;
 
         {/* Right Column: 5-Tier Decision-Support Operations Dashboard */}
         <div className="result-card">
+          {!valid ? <p role="status">{t('reading_required')}</p> : (
           <div className="climate-operations-report">
             {/* Top Banner */}
             <div className={`status-banner ${statusBadge.class}`}>
@@ -365,7 +369,7 @@ _Sri Krishna College of Technology_`;
             {/* Tier 5: Audit Trail & History Link */}
             <div className="climate-history-footer">
               <span className="history-status">
-                ✅ Recorded in Cloud Firestore Rearing History
+                {report ? t('reading_saved') : t('reading_preview')}
               </span>
               <button
                 type="button"
@@ -376,6 +380,7 @@ _Sri Krishna College of Technology_`;
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>

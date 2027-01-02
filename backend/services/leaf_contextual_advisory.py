@@ -9,7 +9,7 @@ by combining:
 """
 
 from typing import Dict, Any, Optional, List
-from services.sericulture_risk_engine import SericultureRiskEngine
+from services.sericulture_risk_engine import SericultureRiskEngine, CONFIDENCE_VERIFICATION_THRESHOLD
 
 def build_contextual_leaf_advisory(
     leaf_result: Dict[str, Any],
@@ -87,7 +87,7 @@ def build_contextual_leaf_advisory(
     priority = "STANDARD_MONITORING"
     if risk_evaluation.get('risk_level') == 'CRITICAL':
         priority = "URGENT_INTERVENTION"
-    elif risk_evaluation.get('risk_level') == 'HIGH' or disease in ['Leaf Rust', 'Leaf Spot']:
+    elif risk_evaluation.get('risk_level') == 'HIGH' or (confidence >= CONFIDENCE_VERIFICATION_THRESHOLD and disease in ['Leaf Rust', 'Leaf Spot']):
         priority = "PRIORITY_ATTENTION"
     elif risk_evaluation.get('risk_level') == 'MODERATE':
         priority = "MODERATE_CAUTION"
@@ -102,7 +102,10 @@ def build_contextual_leaf_advisory(
     kb_immediate = report.get('immediate_actions') or []
     kb_prevention = report.get('prevention') or []
 
-    if disease == 'Disease Free leaves':
+    if confidence < CONFIDENCE_VERIFICATION_THRESHOLD:
+        immediate_actions.append("Retake a clear photo of one leaf in daylight.")
+        verify_escalate.append("Confirm the observation before acting on the suggested class.")
+    elif disease == 'Disease Free leaves':
         immediate_actions.append("A photo alone cannot confirm feeding safety. Check the leaves and any recent treatments before use.")
         immediate_actions.append("Inspect nearby leaves across the plot as a standard operational sanitation routine.")
         farm_management.extend(kb_prevention if kb_prevention else [

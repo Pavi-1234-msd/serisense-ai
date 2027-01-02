@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+from services.farm_context import farm_context, HISTORY_LIMIT
 import io
 from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -88,28 +90,19 @@ def predict_leaf():
         # Retrieve latest authenticated farm context for g.uid
         contextual_advisory = None
         try:
-            # 1. Fetch latest climate & silkworm records (limit=1) and recent leaf history (limit=5)
-            clim_records = get_user_climate_history_firestore(uid, limit=1)
-            silk_records = get_user_silkworm_history_firestore(uid, limit=1)
-            leaf_records = get_user_leaf_history_firestore(uid, limit=5)
-
-            latest_climate = clim_records[0] if clim_records else None
-            latest_silkworm = silk_records[0] if silk_records else None
-
-            # Compile recent leaf events (excluding this current prediction if present)
-            historical_events = []
-            for l in (leaf_records or []):
-                if l.get('predictionId') != prediction_id:
-                    historical_events.append({
-                        'type': 'leaf',
-                        'disease': l.get('disease'),
-                        'status': l.get('disease'),
-                        'createdAt': l.get('createdAtIso') or l.get('createdAt')
-                    })
-
+            climate = get_user_climate_history_firestore(uid, limit=HISTORY_LIMIT)
+            silk = get_user_silkworm_history_firestore(uid, limit=HISTORY_LIMIT)
+            leaves = get_user_leaf_history_firestore(uid, limit=HISTORY_LIMIT)
+            if not any(row.get("predictionId") == prediction_id for row in leaves):
+                leaves = [{**result, "predictionId": prediction_id,
+                           "createdAt": datetime.now(timezone.utc)}, *leaves][:HISTORY_LIMIT]
+            latest, events, evidence = farm_context(leaves, climate, silk)
+            prior = [event for event in events if event["type"] == "leaf"
+                     and event["predictionId"] != prediction_id]
             contextual_advisory = build_contextual_leaf_advisory(
-                result, latest_climate, latest_silkworm, historical_events, historical_events
+                result, latest["climate"], latest["silkworm"], prior, events
             )
+            contextual_advisory["evidence"] = evidence
         except Exception as ctx_err:
             print(f"[WARN] Contextual advisory calculation skipped: {ctx_err}")
             contextual_advisory = None

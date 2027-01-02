@@ -122,6 +122,8 @@ function SilkwormDisease() {
 
     setError(null);
     setLoading(true);
+    setDiagnosis(null);
+    setFarmRisk(null);
 
     try {
       const payload = {
@@ -187,6 +189,8 @@ function SilkwormDisease() {
       const status = err.response ? err.response.status : null;
       if (status === 401) {
         setError("Authentication session expired. Please log in again.");
+      } else if (err.response?.data?.reason_code === 'ambiguous_symptoms') {
+        setError(t('ambiguous_symptoms'));
       } else if (status === 400 || status === 503) {
         setError(err.response?.data?.message || "Invalid assessment parameters submitted.");
       } else if (status === 500) {

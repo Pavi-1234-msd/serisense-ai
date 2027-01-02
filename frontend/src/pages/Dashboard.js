@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getDashboardSummary, getCurrentRisk } from '../services/api';
+import { getConfidenceAssessment } from '../services/leafAdvisories';
 import './Dashboard.css';
 
 function Dashboard() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
 
   const [summary, setSummary] = useState(null);
@@ -43,6 +44,7 @@ function Dashboard() {
       if (riskRes.status === 'fulfilled' && riskRes.value?.success) {
         setRiskData(riskRes.value);
       } else {
+        setRiskData(null);
         console.warn('Risk engine endpoint unavailable or empty:', riskRes);
       }
     } catch (err) {
@@ -63,13 +65,13 @@ function Dashboard() {
 
   // Resolve latest assessment details from riskData or summary fallback
   const latestAssessments = riskData?.latest_assessments || {};
-  const leafData = latestAssessments.leaf || (recent.leaf ? {
+  const leafData = riskData?.latest_assessments ? latestAssessments.leaf : (recent.leaf ? {
     disease: recent.leaf.disease,
     confidence: recent.leaf.confidence,
     created_at: recent.leaf.createdAtIso || recent.leaf.createdAt || recent.leaf.created_at
   } : null);
 
-  const climateData = latestAssessments.climate || (recent.climate ? {
+  const climateData = riskData?.latest_assessments ? latestAssessments.climate : (recent.climate ? {
     stage: recent.climate.stage,
     temperature: recent.climate.temperature,
     humidity: recent.climate.humidity,
@@ -77,7 +79,7 @@ function Dashboard() {
     created_at: recent.climate.createdAtIso || recent.climate.createdAt || recent.climate.created_at
   } : null);
 
-  const silkwormData = latestAssessments.silkworm || (recent.silkworm ? {
+  const silkwormData = riskData?.latest_assessments ? latestAssessments.silkworm : (recent.silkworm ? {
     predicted_disease: recent.silkworm.predictedDisease || recent.silkworm.predicted_disease || recent.silkworm.disease || recent.silkworm.top_match?.name,
     match_percentage: recent.silkworm.matchPercentage || recent.silkworm.match_percentage || recent.silkworm.confidence || recent.silkworm.top_match?.match_percentage,
     created_at: recent.silkworm.createdAtIso || recent.silkworm.createdAt || recent.silkworm.created_at
@@ -197,13 +199,16 @@ function Dashboard() {
               <span className="source-tag">SeriSense Risk Assessment</span>
             </div>
 
+            {riskData?.evidence && (
+              <p className="risk-explanation">{t('current_window')} {t('excluded_count')} {riskData.evidence.excluded.expired + riskData.evidence.excluded.invalid}</p>
+            )}
             {isInsufficient ? (
               <div className="insufficient-card">
                 <div className="insufficient-header">
                   <span className="insufficient-icon">⚠️</span>
                   <div>
-                    <h3>{t('insufficient_farm_data_title', 'Insufficient Farm Data')}</h3>
-                    <p>{t('insufficient_farm_data_desc', 'Complete at least one assessment to begin farm-level decision support.')}</p>
+                    <h3>{!riskData ? t('risk_unavailable') : t('insufficient_farm_data_title', 'Insufficient Farm Data')}</h3>
+                    {riskData && <p>{t('insufficient_farm_data_desc', 'Complete at least one assessment to begin farm-level decision support.')}</p>}
                   </div>
                 </div>
                 <div className="missing-context-bar">
@@ -284,13 +289,13 @@ function Dashboard() {
                     <div className="primary-stat-row">
                       <span className="stat-title">{leafData.disease}</span>
                       {leafData.confidence != null && (
-                        <span className="match-pill">{leafData.confidence}% match</span>
+                        <span className="match-pill">{leafData.confidence}% {t('confidence')}</span>
                       )}
                     </div>
                     <p className="snapshot-desc">
-                      {leafData.disease === 'Healthy' 
-                        ? 'Mulberry leaf foliage exhibits no fungal pustules or visible lesions.'
-                        : 'Foliage observation detected symptomatic fungal leaf pathology.'}
+                      {getConfidenceAssessment(leafData.confidence, lang).isLow
+                        ? getConfidenceAssessment(leafData.confidence, lang).lowAdvice
+                        : t('leaf_observation')}
                     </p>
                     <button onClick={() => navigate('/leaf-disease')} className="snapshot-action-btn">
                       {t('btn_run_leaf_assessment', '🌿 Run Leaf Assessment')} →

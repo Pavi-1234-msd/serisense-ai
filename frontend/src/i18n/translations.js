@@ -8,6 +8,14 @@ export const languages = [
 
 export const translations = {
   en: {
+    reading_required: "Enter valid temperature and humidity readings to preview conditions.",
+    leaf_observation: "This is an image assessment. Verify the result before acting.",
+    reading_saved: "✅ Saved in climate history",
+    reading_preview: "Preview only · Calculate to save",
+    ambiguous_symptoms: "These signs fit multiple conditions. Select another observed sign or seek expert review.",
+    current_window: "Current risk uses climate readings from the last 24 hours and leaf and symptom checks from the last 7 days.",
+    excluded_count: "Old or invalid records excluded from the recent sample ·",
+    risk_unavailable: "Risk assessment unavailable. Please retry.",
     sample_notice: "Synthetic demo only. This result is excluded from farm records and risk.",
     recent_activity_title: "Recent activity",
     btn_view_full_history: "View full history",
@@ -361,6 +369,14 @@ export const translations = {
   },
 
   ta: {
+    reading_required: "சரியான வெப்பநிலை மற்றும் ஈரப்பதத்தை உள்ளிடவும்.",
+    leaf_observation: "இது படத்தின் அடிப்படையிலான மதிப்பீடு. நடவடிக்கைக்கு முன் முடிவைச் சரிபார்க்கவும்.",
+    reading_saved: "✅ காலநிலை வரலாற்றில் சேமிக்கப்பட்டது",
+    reading_preview: "முன்னோட்டம் மட்டும் · சேமிக்க கணக்கிடவும்",
+    ambiguous_symptoms: "பல நோய்களுக்கு இவை பொதுவான அறிகுறிகள். வேறு காணப்பட்ட அறிகுறியைத் தேர்ந்தெடுக்கவும் அல்லது நிபுணரை அணுகவும்.",
+    current_window: "கடந்த 24 மணி நேர காலநிலை மற்றும் 7 நாட்களின் இலை, அறிகுறி மதிப்பீடுகள் பயன்படுத்தப்படுகின்றன.",
+    excluded_count: "தவிர்க்கப்பட்ட பழைய அல்லது தவறான பதிவுகள் ·",
+    risk_unavailable: "அபாய மதிப்பீடு கிடைக்கவில்லை. மீண்டும் முயலவும்.",
     sample_notice: "செயற்கை மாதிரி மட்டும். பண்ணைப் பதிவுகளிலும் அபாய மதிப்பீட்டிலும் சேர்க்கப்படாது.",
     stat_languages: "மொழிகள்",
     service_checking: "சரிபார்ப்பு…",
@@ -677,6 +693,14 @@ export const translations = {
   },
 
   kn: {
+    reading_required: "ಸರಿಯಾದ ತಾಪಮಾನ ಮತ್ತು ಆರ್ದ್ರತೆ ನಮೂದಿಸಿ.",
+    leaf_observation: "ಇದು ಚಿತ್ರದ ಆಧಾರಿತ ಮೌಲ್ಯಮಾಪನ. ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಿ.",
+    reading_saved: "✅ ಹವಾಮಾನ ಇತಿಹಾಸದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+    reading_preview: "ಮುನ್ನೋಟ ಮಾತ್ರ · ಉಳಿಸಲು ಲೆಕ್ಕ ಹಾಕಿ",
+    ambiguous_symptoms: "ಈ ಲಕ್ಷಣಗಳು ಹಲವು ಸ್ಥಿತಿಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ. ಗಮನಿಸಿದ ಇನ್ನೊಂದು ಲಕ್ಷಣ ಆರಿಸಿ ಅಥವಾ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    current_window: "ಕಳೆದ 24 ಗಂಟೆಗಳ ಹವಾಮಾನ ಮತ್ತು 7 ದಿನಗಳ ಎಲೆ ಹಾಗೂ ಲಕ್ಷಣಗಳ ಪರಿಶೀಲನೆ ಬಳಸಲಾಗುತ್ತದೆ.",
+    excluded_count: "ಹೊರಗಿಟ್ಟ ಹಳೆಯ ಅಥವಾ ಅಮಾನ್ಯ ದಾಖಲೆಗಳು ·",
+    risk_unavailable: "ಅಪಾಯದ ಮೌಲ್ಯಮಾಪನ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     sample_notice: "ಕೃತಕ ಮಾದರಿ ಮಾತ್ರ. ಕೃಷಿ ದಾಖಲೆ ಮತ್ತು ಅಪಾಯದ ಅಂದಾಜಿಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.",
     stat_languages: "ಭಾಷೆಗಳು",
     service_checking: "ಪರಿಶೀಲನೆ…",
@@ -989,6 +1013,14 @@ export const translations = {
   },
 
   te: {
+    reading_required: "సరైన ఉష్ణోగ్రత, తేమ వివరాలు నమోదు చేయండి.",
+    leaf_observation: "ఇది చిత్రం ఆధారిత అంచనా. చర్య తీసుకునే ముందు ఫలితాన్ని నిర్ధారించండి.",
+    reading_saved: "✅ వాతావరణ చరిత్రలో సేవ్ అయింది",
+    reading_preview: "ప్రివ్యూ మాత్రమే · సేవ్ చేయడానికి లెక్కించండి",
+    ambiguous_symptoms: "ఈ లక్షణాలు పలు వ్యాధులకు సరిపోతాయి. గమనించిన మరో లక్షణాన్ని ఎంచుకోండి లేదా నిపుణులను సంప్రదించండి.",
+    current_window: "గత 24 గంటల వాతావరణం, 7 రోజుల ఆకు మరియు లక్షణాల పరీక్షలు ఉపయోగిస్తాము.",
+    excluded_count: "మినహాయించిన పాత లేదా చెల్లని రికార్డులు ·",
+    risk_unavailable: "ప్రమాద అంచనా అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి.",
     sample_notice: "నమూనా మాత్రమే. పొలం రికార్డులు, ప్రమాద అంచనాలో చేర్చబడదు.",
     stat_languages: "భాషలు",
     service_checking: "తనిఖీ…",
@@ -1301,6 +1333,14 @@ export const translations = {
   },
 
   hi: {
+    reading_required: "सही तापमान और आर्द्रता दर्ज करें।",
+    leaf_observation: "यह तस्वीर पर आधारित आकलन है। कदम उठाने से पहले परिणाम की पुष्टि करें।",
+    reading_saved: "✅ जलवायु इतिहास में सहेजा गया",
+    reading_preview: "केवल पूर्वावलोकन · सहेजने के लिए गणना करें",
+    ambiguous_symptoms: "ये लक्षण कई स्थितियों से मेल खाते हैं। कोई अन्य देखा गया लक्षण चुनें या विशेषज्ञ से सलाह लें।",
+    current_window: "जोखिम में पिछले 24 घंटे की जलवायु और 7 दिनों की पत्ती और लक्षण जाँच शामिल है।",
+    excluded_count: "हटाए गए पुराने या अमान्य रिकॉर्ड ·",
+    risk_unavailable: "जोखिम आकलन उपलब्ध नहीं है। फिर प्रयास करें।",
     sample_notice: "केवल कृत्रिम नमूना। यह खेत के रिकॉर्ड या जोखिम में शामिल नहीं होगा।",
     stat_languages: "भाषाएँ",
     service_checking: "जाँच…",
