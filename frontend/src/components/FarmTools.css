@@ -1,0 +1,40 @@
+.farm-tools {
+  background: #fff;
+  color: #193c32;
+  padding: 1.15rem 1.4rem;
+  margin: 0 0 1.4rem;
+  border: 1px solid #d9e7df;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px #163e2b09;
+  overflow-wrap: anywhere;
+}
+.farm-tools-row { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem 1rem; }
+.farm-tools-heading { flex:1 1 14rem; min-width:0; }
+.farm-tools h2 { font-size:1.15rem; line-height:1.35; margin:.25rem 0; color:#174631; }
+.farm-tools small { color:#41755d; font-size:.74rem; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
+.farm-tools p { color:#52635d; margin:.25rem 0; font-size:.9rem; line-height:1.5; }
+.farm-tools a { color:#216449; font-size:.9rem; font-weight:600; }
+.farm-tools button { border:1px solid #216449; border-radius:9px; background:#216449; color:white; padding:.7rem 1rem; cursor:pointer; font:inherit; font-weight:600; font-size:.9rem; }
+.farm-tools button.secondary { background:white; color:#216449; border-color:#b9d3c6; }
+.farm-tools button:hover:not(:disabled) { background:#174631; color:white; }
+.farm-tools button:disabled { opacity:.55; cursor:default; }
+.farm-tools label { display:grid; gap:.35rem; font-size:.85rem; font-weight:600; flex:1 1 9rem; min-width:0; }
+.farm-tools :is(input,select,textarea) { min-width:0; max-width:100%; width:100%; box-sizing:border-box; background:#fff; color:#183f30; padding:.65rem; border:1px solid #b9d3c6; border-radius:8px; font:inherit; }
+.farm-tools .farm-form { align-items:end; padding-top:1rem; }
+.farm-tools .farm-note { padding:.7rem 1rem; margin-top:1rem; border-left:3px solid #5a9474; background:#f4f9f5; white-space:pre-wrap; }
+.farm-tools [role=alert] { color:#9b3026; }
+.farm-due { background:#edf7ee; color:#216449; font-size:.83rem; padding:.55rem .75rem; border-radius:10px; }
+.farm-due.now { background:#fff2dc; color:#88440c; }
+.farm-tools .farm-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:1rem; margin:1rem 0; }
+.farm-tools .farm-cols p { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid #edf2ef; padding:.4rem 0; }
+.farm-tools .farm-cols strong { color:#174631; }
+.history-card .batch-caption { font-size:.85rem; color:#216449; overflow-wrap:anywhere; }
+@media(max-width:540px) {
+  .farm-tools { padding:1rem; }
+  .farm-tools-row > button { flex:1 1 auto; }
+  .farm-tools label { flex-basis:100%; }
+}
+
+.history-container .tab-buttons { flex-wrap:wrap; }
+.history-container .records-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); }
+.history-container .search-box input { max-width:100%; box-sizing:border-box; }

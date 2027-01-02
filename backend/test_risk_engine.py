@@ -193,6 +193,9 @@ class SericultureRiskEngineTests(unittest.TestCase):
 class RiskEndpointSecurityTests(unittest.TestCase):
 
     def setUp(self):
+        for mock in (patch("routes.risk.get_firestore_db"), patch("routes.risk.current", return_value={})):
+            mock.start()
+            self.addCleanup(mock.stop)
         self.app = create_app()
         self.client = self.app.test_client()
 

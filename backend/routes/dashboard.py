@@ -1,6 +1,8 @@
+from services.batches import current, scoped
 from flask import Blueprint, jsonify, current_app, g
 from middleware.auth import firebase_auth_required
 from firebase.firestore_service import (
+    get_firestore_db,
     get_user_leaf_history_firestore,
     get_user_climate_history_firestore,
     get_user_silkworm_history_firestore
@@ -14,14 +16,25 @@ def get_dashboard_summary():
     try:
         uid = g.uid
 
+        owner = get_firestore_db().collection("users").document(uid)
+        state = current(owner)
         leaf_history = get_user_leaf_history_firestore(uid)
         climate_history = get_user_climate_history_firestore(uid)
         silkworm_history = get_user_silkworm_history_firestore(uid)
 
-        leaf_count = len(leaf_history)
-        climate_count = len(climate_history)
-        silkworm_count = len(silkworm_history)
+        # Histories are paged. Count the full collection only when a page fills.
+        def total(name, rows):
+            if len(rows) < 50:
+                return len(rows)
+            return owner.collection(name).count().get()[0][0].value
 
+        leaf_count = total("leafPredictions", leaf_history)
+        climate_count = total("climateChecks", climate_history)
+        silkworm_count = total("silkwormDiagnoses", silkworm_history)
+
+        leaf_history, climate_history, silkworm_history = (
+            scoped(rows, state) for rows in (leaf_history, climate_history, silkworm_history)
+        )
         latest_leaf = leaf_history[0] if leaf_history else None
         latest_climate = climate_history[0] if climate_history else None
         latest_silkworm = silkworm_history[0] if silkworm_history else None
@@ -64,6 +77,7 @@ def get_dashboard_summary():
                 'total_silkworm_diagnoses': silkworm_count,
                 'total_activities': leaf_count + climate_count + silkworm_count
             },
+            'active_batch': state if state.get('batchId') else None,
             'recent_activity': latest_activity,
             'current_alert': alert
         }), 200

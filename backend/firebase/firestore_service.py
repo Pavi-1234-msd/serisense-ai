@@ -1,6 +1,7 @@
+from services.batches import save_assessment
 import uuid
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import firebase_admin
 from firebase_admin import firestore, storage
 from firebase.firebase_admin import init_firebase_admin
@@ -50,11 +51,11 @@ def save_leaf_prediction_firestore(uid, result_dict, saved_filename, storage_pat
             'imageFilename': saved_filename,
             'storagePath': storage_path,
             'createdAt': firestore.SERVER_TIMESTAMP,
-            'createdAtIso': datetime.utcnow().isoformat()
+            'createdAtIso': datetime.now(timezone.utc).isoformat()
         }
 
         doc_ref = db.collection('users').document(uid).collection('leafPredictions').document(prediction_id)
-        doc_ref.set(prediction_doc)
+        save_assessment(db, db.collection('users').document(uid), doc_ref, prediction_doc)
         print(f"[OK] Leaf prediction saved to Firestore: users/{uid}/leafPredictions/{prediction_id}")
         return prediction_id, prediction_doc
     except Exception as e:
@@ -81,11 +82,11 @@ def save_climate_check_firestore(uid, climate_result):
             'humidityCorrection': climate_result.get('humidity_correction', ''),
             'impactSummary': climate_result.get('impact_summary', ''),
             'createdAt': firestore.SERVER_TIMESTAMP,
-            'createdAtIso': datetime.utcnow().isoformat()
+            'createdAtIso': datetime.now(timezone.utc).isoformat()
         }
 
         doc_ref = db.collection('users').document(uid).collection('climateChecks').document(check_id)
-        doc_ref.set(climate_doc)
+        save_assessment(db, db.collection('users').document(uid), doc_ref, climate_doc)
         print(f"[OK] Climate check saved to Firestore: users/{uid}/climateChecks/{check_id}")
         return check_id, climate_doc
     except Exception as e:
@@ -120,11 +121,11 @@ def save_silkworm_diagnosis_firestore(uid, diagnosis_result=None, selected_sympt
             'context': context or {},
             'assessmentType': 'Preliminary symptom-based assessment',
             'createdAt': firestore.SERVER_TIMESTAMP,
-            'createdAtIso': datetime.utcnow().isoformat()
+            'createdAtIso': datetime.now(timezone.utc).isoformat()
         }
 
         doc_ref = db.collection('users').document(uid).collection('silkwormDiagnoses').document(actual_id)
-        doc_ref.set(diagnosis_doc)
+        save_assessment(db, db.collection('users').document(uid), doc_ref, diagnosis_doc)
         print(f"[OK] Silkworm diagnosis saved to Firestore: users/{uid}/silkwormDiagnoses/{actual_id}")
         return actual_id, diagnosis_doc
     except Exception as e:
@@ -227,97 +228,42 @@ def get_user_profile_firestore(uid):
 
 
 def get_admin_overview_stats_firestore():
-    """
-    Computes system-wide admin analytics directly from Cloud Firestore collections.
-    Aggregates:
-      - total_farmers: count of users in users collection
-      - total_leaf_predictions: count of documents in leafPredictions subcollections
-      - total_climate_checks: count of documents in climateChecks subcollections
-      - total_silkworm_diagnoses: count of documents in silkwormDiagnoses subcollections
-      - most_detected_disease: highest frequency disease name across leaf predictions
-      - recent_farmers: list of recent farmer profile dictionaries (sanitized)
-    
-    Falls back gracefully to 0/empty values if Firestore read fails.
-    """
-    stats = {
-        'total_farmers': 0,
-        'total_leaf_predictions': 0,
-        'total_climate_checks': 0,
-        'total_silkworm_diagnoses': 0,
-        'most_detected_disease': 'None Detected'
-    }
-    recent_farmers = []
-    disease_counts = {}
+    """Aggregate only farmer-owned records. Avoid a separate round trip per farmer."""
+    from collections import Counter
 
-    try:
-        db = get_firestore_db()
-        
-        # 1. Stream users collection
-        user_docs = list(db.collection('users').stream())
-        stats['total_farmers'] = len(user_docs)
-
-        for u in user_docs:
-            u_data = u.to_dict()
-            uid = u.id
-
-            # Collect sanitized recent farmer data
-            recent_farmers.append({
-                'id': uid,
-                'uid': uid,
-                'full_name': u_data.get('full_name') or u_data.get('displayName') or 'Farmer',
-                'email': u_data.get('email', ''),
-                'phone': u_data.get('phone', ''),
-                'role': str(u_data.get('role', 'farmer')).upper(),
-                'preferred_language': u_data.get('preferred_language', 'en'),
-                'farm_name': u_data.get('farm_name', ''),
-                'village': u_data.get('village', ''),
-                'district': u_data.get('district', ''),
-                'state': u_data.get('state', ''),
-                'created_at': u_data.get('createdAtIso') or (u_data.get('createdAt').isoformat() if hasattr(u_data.get('createdAt'), 'isoformat') else None)
-            })
-
-            # 2. Count user's leafPredictions and aggregate diseases
-            try:
-                leaf_docs = list(db.collection('users').document(uid).collection('leafPredictions').stream())
-                stats['total_leaf_predictions'] += len(leaf_docs)
-                for lp in leaf_docs:
-                    lp_data = lp.to_dict()
-                    dis = lp_data.get('disease')
-                    if dis:
-                        disease_counts[dis] = disease_counts.get(dis, 0) + 1
-            except Exception as e:
-                print(f"[WARN] Error scanning leafPredictions for user {uid}: {e}")
-                raise
-
-            # 3. Count user's climateChecks
-            try:
-                climate_docs = list(db.collection('users').document(uid).collection('climateChecks').stream())
-                stats['total_climate_checks'] += len(climate_docs)
-            except Exception as e:
-                print(f"[WARN] Error scanning climateChecks for user {uid}: {e}")
-                raise
-
-            # 4. Count user's silkwormDiagnoses
-            try:
-                silkworm_docs = list(db.collection('users').document(uid).collection('silkwormDiagnoses').stream())
-                stats['total_silkworm_diagnoses'] += len(silkworm_docs)
-            except Exception as e:
-                print(f"[WARN] Error scanning silkwormDiagnoses for user {uid}: {e}")
-                raise
-
-        # Determine most detected disease
-        if disease_counts:
-            sorted_diseases = sorted(disease_counts.items(), key=lambda item: item[1], reverse=True)
-            stats['most_detected_disease'] = sorted_diseases[0][0]
-
-        # Sort recent farmers by created_at descending if available, limit to 5
-        recent_farmers = recent_farmers[:5]
-
-        return {
-            'stats': stats,
-            'recent_farmers': recent_farmers
+    db = get_firestore_db()
+    farmers = {}
+    for user in db.collection("users").stream():
+        profile = user.to_dict()
+        email = str(profile.get("email") or "").lower()
+        if (str(profile.get("role", "farmer")).lower() != "farmer"
+                or (email.startswith("serisense-qa-") and email.endswith("@example.com"))):
+            continue
+        created = profile.get("createdAt")
+        farmers[user.id] = {
+            "id": user.id, "uid": user.id, "role": "FARMER",
+            "full_name": profile.get("full_name") or profile.get("displayName") or "Farmer",
+            "created_at": created.isoformat() if hasattr(created, "isoformat") else profile.get("createdAtIso"),
+            **{key: profile.get(key, "") for key in ("farm_name", "district", "state", "village",
+                                                       "preferred_language", "email", "phone")}
         }
 
-    except Exception as e:
-        print(f"[WARN] Firestore get_admin_overview_stats_firestore failed: {e}")
-        raise
+    def owned(collection, fields):
+        for doc in db.collection_group(collection).select(fields).stream():
+            path = doc.reference.path.split("/")
+            if len(path) == 4 and path[0] == "users" and path[1] in farmers:
+                yield doc.to_dict()
+
+    labels = Counter(row.get("disease") or "Unknown" for row in owned("leafPredictions", ["disease"]))
+    climate = Counter(row.get("status") or "Unknown" for row in owned("climateChecks", ["status"]))
+    silk = Counter(row.get("predictedDisease") or "Unknown" for row in owned("silkwormDiagnoses", ["predictedDisease"]))
+    batches = Counter(row.get("status") for row in owned("rearingBatches", ["status"]))
+    diseases = Counter({key: labels[key] for key in ("Leaf Rust", "Leaf Spot") if labels[key]})
+    stats = dict(total_farmers=len(farmers), total_leaf_predictions=sum(labels.values()),
+                 total_climate_checks=sum(climate.values()), total_silkworm_diagnoses=sum(silk.values()),
+                 most_detected_disease=diseases.most_common(1)[0][0] if diseases else "None Detected",
+                 active_batches=batches["active"], closed_batches=batches["closed"],
+                 total_followups=sum(1 for _ in owned("followups", ["batchId"])),
+                 leaf_classes=labels, climate_statuses=climate, symptom_matches=silk)
+    recent = sorted(farmers.values(), key=lambda row: row["created_at"] or "", reverse=True)
+    return {"stats": stats, "recent_farmers": recent[:5]}

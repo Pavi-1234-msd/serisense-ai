@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getAdminStats, getModelMetrics } from '../services/api';
 import './Admin.css';
+import '../components/FarmTools.css';
+import { downloadCsv } from '../utils/records';
 
 function Admin() {
   const [stats, setStats] = useState(null);
@@ -33,6 +35,17 @@ function Admin() {
     fetchData();
   }, []);
 
+  const totals = stats?.stats;
+  const groups = totals ? [
+    ['Batches and follow-ups', {Active: totals.active_batches, Closed: totals.closed_batches, 'Follow-ups': totals.total_followups}],
+    ['Leaf classifications', totals.leaf_classes],
+    ['Climate readings', totals.climate_statuses],
+    ['Symptom matches', totals.symptom_matches]
+  ] : [];
+  const exportSummary = () => downloadCsv('admin', [
+    ['Category', 'Measure', 'Count'], ['Farmers', 'Registered', totals.total_farmers],
+    ...groups.flatMap(([title, values]) => Object.entries(values || {}).map(([label, count]) => [title, label, count]))
+  ]);
   const score = value => metrics?.verified === true && Number.isFinite(value) ? value + '%' : '—';
   return (
     <div className="admin-container">
@@ -72,6 +85,31 @@ function Admin() {
               </div>
             </div>
           )}
+
+          {totals?.leaf_classes && <section className="farm-tools">
+            <div className="farm-tools-row">
+              <div className="farm-tools-heading">
+                <small>Administration</small>
+                <h2>Farm activity</h2>
+                <p>Farmer accounts only · SeriSense QA accounts excluded</p>
+              </div>
+              <button onClick={exportSummary}>Download summary CSV</button>
+            </div>
+            <div className="farm-cols">
+              {groups.map(([title, values]) => <div key={title}>
+                <h3>{title}</h3>
+                {!Object.keys(values).length && <p>No records</p>}
+                {Object.entries(values).map(([label,count]) => <p key={label}>{label}<strong>{count}</strong></p>)}
+              </div>)}
+            </div>
+            <h3>Recent farmers</h3>
+            <div className="farm-cols">
+              {stats.recent_farmers.map(row => <div key={row.uid}>
+                <strong>{row.full_name}</strong>
+                <p>{row.farm_name || '—'} · {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}</p>
+              </div>)}
+            </div>
+          </section>}
 
           {/* Model Monitoring & BE CSE Technical Details */}
           {metrics && (

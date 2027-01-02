@@ -185,3 +185,7 @@ export const checkApiHealth = async () => {
 };
 
 export default api;
+export const getBatches = async () => (await api.get('/batches')).data;
+export const changeBatch = async payload => (await api.post('/batches', payload)).data;
+export const getRecordPage = async (kind, after) =>
+  (await api.get('/batches/records/' + kind, { params: { after } })).data;

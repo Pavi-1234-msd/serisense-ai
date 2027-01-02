@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getDashboardSummary, getCurrentRisk } from '../services/api';
 import { getConfidenceAssessment } from '../services/leafAdvisories';
+import BatchPanel from '../components/BatchPanel';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -170,6 +171,7 @@ function Dashboard() {
         </div>
       </div>
 
+      {!loading && !error && summary && <BatchPanel active={summary.active_batch} refresh={fetchDashboardData} />}
       {loading && (
         <div className="dashboard-loading-box">
           <div className="dashboard-spinner"></div>

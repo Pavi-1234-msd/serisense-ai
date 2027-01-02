@@ -20,6 +20,11 @@ class CoreWorkflows(unittest.TestCase):
         self.silk = dict(predictedDisease="Grasserie", matchPercentage=40,
                          createdAt=self.now - timedelta(hours=1))
         auth = patch("middleware.auth.verify_firebase_id_token", return_value={"uid": "owner"})
+        db = patch("routes.risk.get_firestore_db")
+        state = patch("routes.risk.current", return_value={})
+        for mock in (db, state):
+            mock.start()
+            self.addCleanup(mock.stop)
         auth.start()
         self.addCleanup(auth.stop)
         self.client = app.test_client()

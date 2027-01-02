@@ -20,6 +20,7 @@ from routes.climate import climate_bp
 from routes.silkworm import silkworm_bp
 from routes.dashboard import dashboard_bp
 from routes.admin import admin_bp
+from routes.batches import batch_bp
 from routes.risk import risk_bp
 
 def create_app(config_class=Config):
@@ -84,6 +85,7 @@ def create_app(config_class=Config):
     app.register_blueprint(climate_bp, url_prefix='/api/climate')
     app.register_blueprint(silkworm_bp, url_prefix='/api/silkworm')
     app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
+    app.register_blueprint(batch_bp, url_prefix='/api/batches')
     app.register_blueprint(admin_bp, url_prefix='/api/admin')
     app.register_blueprint(risk_bp, url_prefix='/api/risk')
 

@@ -1,3 +1,4 @@
+from services.batches import scoped
 from datetime import datetime, timezone
 from services.farm_context import farm_context, HISTORY_LIMIT
 import io
@@ -93,6 +94,8 @@ def predict_leaf():
             climate = get_user_climate_history_firestore(uid, limit=HISTORY_LIMIT)
             silk = get_user_silkworm_history_firestore(uid, limit=HISTORY_LIMIT)
             leaves = get_user_leaf_history_firestore(uid, limit=HISTORY_LIMIT)
+            state = firestore_doc or {}
+            leaves, climate, silk = (scoped(rows, state) for rows in (leaves, climate, silk))
             if not any(row.get("predictionId") == prediction_id for row in leaves):
                 leaves = [{**result, "predictionId": prediction_id,
                            "createdAt": datetime.now(timezone.utc)}, *leaves][:HISTORY_LIMIT]
@@ -110,6 +113,7 @@ def predict_leaf():
         # Build response payload preserving all existing contracts
         response_data = {
             'predictionId': prediction_id,
+            'batchId': (firestore_doc or {}).get('batchId'),
             'id': prediction_id,
             'uid': uid,
             'disease': result['disease'],
