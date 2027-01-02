@@ -66,6 +66,10 @@ def predict_leaf():
                 'message': result.get('message', 'Non-mulberry leaf image detected. Please upload a clear photo of a mulberry leaf.')
             }), 400
 
+        # Synthetic examples exercise the same model without becoming farm evidence.
+        if request.form.get('demo') == 'true':
+            return jsonify(success=True, data={**result, 'demo': True}), 200
+
         # 1. Save to Cloud Firestore users/{uid}/leafPredictions/{predictionId}
         storage_path = upload_leaf_image_to_storage(uid, saved_filename, image_bytes, content_type=f"image/{ext}")
         prediction_id, firestore_doc = save_leaf_prediction_firestore(uid, result, saved_filename, storage_path)

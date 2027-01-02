@@ -8,6 +8,7 @@ export const languages = [
 
 export const translations = {
   en: {
+    sample_notice: "Synthetic demo only. This result is excluded from farm records and risk.",
     recent_activity_title: "Recent activity",
     btn_view_full_history: "View full history",
     stat_languages: "Languages",
@@ -359,6 +360,7 @@ export const translations = {
   },
 
   ta: {
+    sample_notice: "செயற்கை மாதிரி மட்டும். பண்ணைப் பதிவுகளிலும் அபாய மதிப்பீட்டிலும் சேர்க்கப்படாது.",
     stat_languages: "மொழிகள்",
     service_checking: "சரிபார்ப்பு…",
     service_live: "இணைப்பில்",
@@ -673,6 +675,7 @@ export const translations = {
   },
 
   kn: {
+    sample_notice: "ಕೃತಕ ಮಾದರಿ ಮಾತ್ರ. ಕೃಷಿ ದಾಖಲೆ ಮತ್ತು ಅಪಾಯದ ಅಂದಾಜಿಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.",
     stat_languages: "ಭಾಷೆಗಳು",
     service_checking: "ಪರಿಶೀಲನೆ…",
     service_live: "ಸಂಪರ್ಕವಿದೆ",
@@ -983,6 +986,7 @@ export const translations = {
   },
 
   te: {
+    sample_notice: "నమూనా మాత్రమే. పొలం రికార్డులు, ప్రమాద అంచనాలో చేర్చబడదు.",
     stat_languages: "భాషలు",
     service_checking: "తనిఖీ…",
     service_live: "కనెక్ట్ అయింది",
@@ -1293,6 +1297,7 @@ export const translations = {
   },
 
   hi: {
+    sample_notice: "केवल कृत्रिम नमूना। यह खेत के रिकॉर्ड या जोखिम में शामिल नहीं होगा।",
     stat_languages: "भाषाएँ",
     service_checking: "जाँच…",
     service_live: "जुड़ा है",

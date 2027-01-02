@@ -104,9 +104,10 @@ export const logoutUser = () => {
 };
 
 // --- Leaf Detection APIs ---
-export const predictLeafDisease = async (file) => {
+export const predictLeafDisease = async (file, demo = false) => {
   const formData = new FormData();
   formData.append('image', file);
+  if (demo) formData.append('demo', 'true');
   const res = await api.post('/leaf/predict', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   });

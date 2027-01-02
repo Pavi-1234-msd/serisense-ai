@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { LanguageProvider } from './context/LanguageContext';
 import { translations, languages } from './i18n/translations';
-import { checkApiHealth } from './services/api';
+import ClimateAdvisory from './pages/ClimateAdvisory';
+import { checkClimateStatus, checkApiHealth } from './services/api';
 import { getContextualLeafNotice } from './services/leafAdvisories';
 import Navbar from './components/Navbar';
 
-jest.mock('./services/api', () => ({ checkApiHealth: jest.fn() }));
+jest.mock('./services/api', () => ({ checkApiHealth: jest.fn(), checkClimateStatus: jest.fn() }));
 jest.mock('./context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('react-router-dom', () => ({
   Link: ({children, to}) => <a href={to}>{children}</a>,
@@ -64,4 +65,15 @@ test.each(['SAFE', 'WARNING', 'CRITICAL'])('climate context respects %s', climat
   }, 'en');
   expect(notice.contextualNotes).toHaveLength(climate_status === 'SAFE' ? 0 : 1);
   expect(notice.primaryMessage).toContain('cannot confirm');
+});
+
+test('previewing climate stages never writes an observation until submission', async () => {
+  checkClimateStatus.mockResolvedValue({success:true,data:{stage:'Instar 1',temperature:27,humidity:88,status:'SAFE'}});
+  render(<LanguageProvider><ClimateAdvisory /></LanguageProvider>);
+  fireEvent.change(screen.getByRole('combobox'), {target:{value:'Instar 1'}});
+  expect(checkClimateStatus).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button',{name:translations.en.calculate_advisory}));
+  });
+  expect(checkClimateStatus).toHaveBeenCalledTimes(1);
 });

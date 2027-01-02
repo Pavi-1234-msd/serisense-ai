@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { predictLeafDisease, getCurrentRisk } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,6 +11,10 @@ function LeafDisease() {
   const navigate = useNavigate();
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [demo, setDemo] = useState(false);
+  useEffect(() => () => {
+    if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -27,6 +31,7 @@ function LeafDisease() {
     }
     setError(null);
     setResult(null);
+    setDemo(false);
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
 
@@ -90,14 +95,13 @@ function LeafDisease() {
     let sampleFile;
     if (sampleName === 'rust') {
       sampleFile = await generateValidJpegFile('mulberry_leaf_rust_sample.jpg', '#388e3c', '#d84315');
-      setPreviewUrl('https://images.unsplash.com/photo-1592417817098-8f3d6ef23a63?w=500&auto=format&fit=crop&q=80');
     } else if (sampleName === 'spot') {
       sampleFile = await generateValidJpegFile('mulberry_leaf_spot_sample.jpg', '#2e7d32', '#3e2723');
-      setPreviewUrl('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=500&auto=format&fit=crop&q=80');
     } else {
       sampleFile = await generateValidJpegFile('mulberry_healthy_leaf.jpg', '#4caf50', '#81c784');
-      setPreviewUrl('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=500&auto=format&fit=crop&q=80');
     }
+    setDemo(true);
+    setPreviewUrl(URL.createObjectURL(sampleFile));
     setSelectedFile(sampleFile);
     setResult(null);
   };
@@ -125,9 +129,10 @@ function LeafDisease() {
         }
       }
 
-      const res = await predictLeafDisease(selectedFile);
+      const res = await predictLeafDisease(selectedFile, demo);
       if (res.success && res.data) {
         setResult({
+          demo: res.data.demo === true,
           imageMissing: res.data.storagePath === null,
           class: res.data.disease,
           confidence: res.data.confidence,
@@ -333,6 +338,7 @@ _Sri Krishna College of Technology_`;
               </div>
             </div>
 
+            {result?.demo && <p role="status">{t('sample_notice')}</p>}
             {result?.imageMissing && <p role="status">{t('image_missing')}</p>}
             {error && <div className="error-alert">⚠️ {error}</div>}
 

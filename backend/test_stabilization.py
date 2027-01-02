@@ -156,3 +156,17 @@ class StabilizationTests(unittest.TestCase):
         from firebase.firestore_service import upload_leaf_image_to_storage
         self.assertIsNone(upload_leaf_image_to_storage("owner", "photo.jpg", b"test"))
         bucket.assert_not_called()
+
+    @patch("routes.leaf.upload_leaf_image_to_storage")
+    @patch("routes.leaf.save_leaf_prediction_firestore")
+    def test_demo_classifies_without_saving(self, save, upload):
+        model = MagicMock(ready=True)
+        model.predict.return_value = {"disease": "Leaf Spot", "confidence": 90}
+        with patch.dict(app.config, LEAF_SERVICE=model):
+            response = self.client.post("/api/leaf/predict", headers=self.headers,
+                                        data={"image": photo(), "demo": "true"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json["data"]["demo"])
+        model.predict.assert_called_once()
+        save.assert_not_called()
+        upload.assert_not_called()

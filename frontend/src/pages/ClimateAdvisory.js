@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { checkClimateStatus } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,7 +12,10 @@ function ClimateAdvisory() {
   const [temp, setTemp] = useState('27.0');
   const [humidity, setHumidity] = useState('88.0');
   const [loading, setLoading] = useState(false);
-  const [report, setReport] = useState(null);
+  // Preview locally. Only an explicit submission creates a farm observation.
+  const [saved, setReport] = useState(null);
+  const report = saved?.stage === stage && saved.temperature === Number(temp)
+    && saved.humidity === Number(humidity) ? saved : null;
   const [error, setError] = useState(null);
 
   const stagesList = Object.keys(INSTAR_CLIMATE_KNOWLEDGE);
@@ -44,11 +47,6 @@ function ClimateAdvisory() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    handleCheck();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage]);
 
   const handlePreset = (presetStage, presetTemp, presetHum) => {
     setStage(presetStage);

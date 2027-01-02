@@ -119,7 +119,7 @@ function History() {
                   <div key={item.id || item.predictionId || idx} className="history-card">
                     <div className="card-top">
                       <span className="disease-badge">{item.disease}</span>
-                      <span className="confidence-badge">{item.confidence}% {t('match_pct') || 'Match'}</span>
+                      <span className="confidence-badge">{item.confidence}% {t('match_pct').replace('%', '').trim()}</span>
                     </div>
                     <p className="record-date">📅 {formatDate(item.createdAt || item.created_at)}</p>
                     {item.report?.chemical && (
@@ -176,7 +176,7 @@ function History() {
                     <div key={item.id || item.diagnosisId || idx} className="history-card">
                       <div className="card-top">
                         <span className="disease-badge">{diseaseName}</span>
-                        <span className="confidence-badge">{matchPct}% {t('match_pct') || 'Match'}</span>
+                        <span className="confidence-badge">{matchPct}% {t('match_pct').replace('%', '').trim()}</span>
                       </div>
                       <p className="record-date">📅 {formatDate(item.createdAt || item.created_at)}</p>
                       <p><strong>{t('symptoms_matched_lbl') || 'Symptoms Matched'}:</strong> {symCount}</p>
