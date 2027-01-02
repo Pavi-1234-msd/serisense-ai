@@ -374,7 +374,7 @@ _Sri Krishna College of Technology_`;
             <div className="invalid-image-card">
               <div className="invalid-icon">⚠️</div>
               <h3 className="invalid-title">{t('invalid_image_title') || 'Not a Mulberry Leaf / Invalid Image'}</h3>
-              <p className="invalid-desc">{invalidImageInfo.reason || (t('invalid_image_desc') || 'The uploaded photo does not appear to contain a clear mulberry leaf.')}</p>
+              <p className="invalid-desc">{t('leaf_retake') || invalidImageInfo.reason}</p>
               <div className="invalid-tips">
                 <h4>{t('invalid_image_tips_header') || '💡 Tips for Accurate AI Assessment:'}</h4>
                 <ul>

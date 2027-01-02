@@ -36,6 +36,7 @@ export const validateIsLeafImage = (imageFile) => {
           let skinPixels         = 0;
           let artificialPixels   = 0; // Blue, purple, cyan, vibrant magenta (non-foliar)
           let validLeafPixels    = 0;
+          let yellowGreenPixels  = 0;
 
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
@@ -116,6 +117,8 @@ export const validateIsLeafImage = (imageFile) => {
               g >= r * 0.75
             );
 
+            // Keep yellowing leaves eligible for the server-side quality checks.
+            if (g >= r * 0.88 && g > b * 1.15 && g > 35) yellowGreenPixels++;
             if (isSkin && !isGreen) {
               skinPixels++;
             } else if (isGreen || isRust || isDarkSpot || isYellowGreen || isOlive) {
@@ -132,7 +135,7 @@ export const validateIsLeafImage = (imageFile) => {
           // ── REJECTION CHECKS ──────────────────────────────────────────
 
           // Check 1: Human portrait / face / selfie detected
-          if (skinRatio > 0.18 && validLeafRatio < 0.25) {
+          if (skinRatio > 0.18 && validLeafRatio < 0.25 && yellowGreenPixels / totalPixels < 0.20) {
             resolve({
               isLeaf: false,
               reason: 'Human portrait or person photo detected. Please upload clear photos of mulberry leaves.',
@@ -172,7 +175,7 @@ export const validateIsLeafImage = (imageFile) => {
           }
 
           // Check 5: General lack of mulberry foliar features
-          if (validLeafRatio < 0.12) {
+          if (validLeafRatio < 0.12 && yellowGreenPixels / totalPixels < 0.20) {
             resolve({
               isLeaf: false,
               reason: 'No mulberry leaf features detected in the image. Please upload a clear photo of mulberry leaves.',

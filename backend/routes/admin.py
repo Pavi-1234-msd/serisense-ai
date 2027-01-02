@@ -1,4 +1,5 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, current_app
+from services.leaf_service import CLASS_NAMES
 from middleware.auth import admin_required
 from firebase.firestore_service import get_admin_overview_stats_firestore
 
@@ -29,43 +30,24 @@ def get_admin_stats():
 
 @admin_bp.route('/model-metrics', methods=['GET'])
 def get_model_metrics():
-    """
-    Technical ML Model Evaluation Metrics for BE CSE Project Defense.
-    Publicly accessible evaluation metrics (accuracy, precision, confusion matrix).
-    """
+    """Retain the dashboard response shape without substituting training scores."""
+    service = current_app.config['LEAF_SERVICE']
     metrics = {
         'verified': False,
+        'evaluation_status': 'independent_test_pending',
+        'model_sha256': service.model_sha256,
         'model_name': 'MobileNetV2 (Transfer Learning)',
-        'architecture': 'MobileNetV2 -> GlobalAveragePooling2D -> Dense(128) -> Dropout(0.3) -> Dense(3, Softmax)',
-        'framework': 'TensorFlow 2.15 / LiteRT TFLite Engine',
+        'architecture': 'MobileNetV2 → GlobalAveragePooling2D → Dense(128) → Dropout(0.3) → Dense(3, Softmax)',
+        'framework': 'TFLite' if service.interpreter is not None else ('Keras' if service.ready else 'Unavailable'),
         'input_shape': '224 x 224 x 3 (RGB)',
-        'dataset': 'Kaggle Mulberry Leaf Dataset (1,091 total images)',
-        'dataset_breakdown': {
-            'Disease Free': 440,
-            'Leaf Rust': 489,
-            'Leaf Spot': 162
-        },
-        'classes': ['Disease Free leaves', 'Leaf Rust', 'Leaf Spot'],
-        'performance': {
-            'accuracy': 90.3,
-            'precision': 89.8,
-            'recall': 90.1,
-            'f1_score': 89.9,
-            'initial_lr': 0.001,
-            'fine_tune_lr': 0.00001,
-            'fine_tuned_layers': 30
-        },
+        'dataset': 'Original mulberry dataset before augmentation',
+        'dataset_breakdown': {'Disease Free': 440, 'Leaf Rust': 489, 'Leaf Spot': 162},
+        'classes': CLASS_NAMES,
+        'performance': dict.fromkeys(('accuracy', 'precision', 'recall', 'f1_score',
+                                      'initial_lr', 'fine_tune_lr', 'fine_tuned_layers')),
         'confusion_matrix': {
             'labels': ['Disease Free', 'Leaf Rust', 'Leaf Spot'],
-            'matrix': [
-                [84, 3, 1],   # True Disease Free
-                [2, 92, 4],   # True Leaf Rust
-                [2, 3, 27]    # True Leaf Spot
-            ]
+            'matrix': [[None] * 3 for _ in range(3)]
         }
     }
-
-    return jsonify({
-        'success': True,
-        'metrics': metrics
-    }), 200
+    return jsonify(success=True, metrics=metrics)

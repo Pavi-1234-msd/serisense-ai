@@ -33,6 +33,7 @@ function Admin() {
     fetchData();
   }, []);
 
+  const score = value => metrics?.verified === true && Number.isFinite(value) ? value + '%' : '—';
   return (
     <div className="admin-container">
       <div className="admin-header">
@@ -78,7 +79,7 @@ function Admin() {
               <h2>🧠 MobileNetV2 Model Performance & Metrics</h2>
 
               {metrics.verified !== true && (
-                <p role="status">Archived figures · Evaluation pending. Accuracy and dataset counts have not been verified for the current model.</p>
+                <p role="status">Independent evaluation pending. Counts below describe the original dataset.</p>
               )}
               <div className="metrics-detail-grid">
                 <div className="metric-box">
@@ -88,18 +89,18 @@ function Admin() {
                 </div>
                 <div className="metric-box">
                   <h4>Reported Accuracy</h4>
-                  <p className="large-stat">{metrics.performance.accuracy}%</p>
-                  <p className="sub-text">Fine-tuned top 30 layers with Adam Optimizer</p>
+                  <p className="large-stat">{score(metrics.performance.accuracy)}</p>
+                  <p className="sub-text">{metrics.framework} · {metrics.model_sha256?.slice(0, 12)}</p>
                 </div>
                 <div className="metric-box">
                   <h4>Precision / Recall / F1</h4>
-                  <p>Precision: <strong>{metrics.performance.precision}%</strong></p>
-                  <p>Recall: <strong>{metrics.performance.recall}%</strong></p>
-                  <p>F1 Score: <strong>{metrics.performance.f1_score}%</strong></p>
+                  <p>Precision: <strong>{score(metrics.performance.precision)}</strong></p>
+                  <p>Recall: <strong>{score(metrics.performance.recall)}</strong></p>
+                  <p>F1 Score: <strong>{score(metrics.performance.f1_score)}</strong></p>
                 </div>
                 <div className="metric-box">
                   <h4>Dataset Distribution</h4>
-                  <p>Total Images: <strong>1,091</strong></p>
+                  <p>Total Images: <strong>{Object.values(metrics.dataset_breakdown).reduce((sum, n) => sum + n, 0).toLocaleString('en-US')}</strong></p>
                   <p className="sub-text">
                     Disease Free: {metrics.dataset_breakdown['Disease Free']} |
                     Rust: {metrics.dataset_breakdown['Leaf Rust']} |
@@ -124,7 +125,7 @@ function Admin() {
                         <th>{metrics.confusion_matrix.labels[i]}</th>
                         {row.map((cell, j) => (
                           <td key={j} className={i === j ? 'diagonal-match' : 'off-diagonal'}>
-                            {cell}
+                            {metrics.verified === true ? cell : '—'}
                           </td>
                         ))}
                       </tr>

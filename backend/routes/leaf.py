@@ -12,6 +12,7 @@ from firebase.firestore_service import (
     get_user_climate_history_firestore,
     get_user_silkworm_history_firestore
 )
+from services.leaf_service import InvalidScores
 from services.leaf_contextual_advisory import build_contextual_leaf_advisory
 
 leaf_bp = Blueprint('leaf', __name__)
@@ -51,23 +52,30 @@ def predict_leaf():
                     return jsonify(success=False, message='Please use a smaller photo.'), 400
                 ext = 'png' if image.format == 'PNG' else 'jpeg'
                 image.load()
+            del image  # Release the decoded upload before EXIF-aware preprocessing.
         except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
             return jsonify(success=False, is_invalid=True, message='Upload a readable JPEG or PNG.'), 400
 
         saved_filename = f"leaf_{uuid.uuid4().hex[:12]}.{ext}"
         # Classify image using leaf classifier service (MobileNetV2 / TFLite)
         classifier_service = current_app.config['LEAF_SERVICE']
-        result = classifier_service.predict(image_bytes)
+        demo = request.form.get('demo') == 'true'
+        try:
+            result = classifier_service.predict(image_bytes, demo=demo)
+        except InvalidScores:
+            current_app.logger.error("Invalid leaf model scores")
+            return jsonify(success=False, message="Leaf analysis is temporarily unavailable."), 503
 
         if result.get('is_invalid'):
             return jsonify({
                 'success': False,
                 'is_invalid': True,
+                'reason_code': result.get('reason_code'),
                 'message': result.get('message', 'Non-mulberry leaf image detected. Please upload a clear photo of a mulberry leaf.')
             }), 400
 
         # Synthetic examples exercise the same model without becoming farm evidence.
-        if request.form.get('demo') == 'true':
+        if demo:
             return jsonify(success=True, data={**result, 'demo': True}), 200
 
         # 1. Save to Cloud Firestore users/{uid}/leafPredictions/{predictionId}
